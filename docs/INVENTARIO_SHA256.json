@@ -1,0 +1,187 @@
+[
+  {
+    "archivo": "LEEME.md",
+    "bytes": 1000,
+    "sha256": "3289af177b9e888f77ba1b00a45ef842698f640334ae93b156468058f69b88ff"
+  },
+  {
+    "archivo": "Prompt_Cursor_AESE_Actualizado.md",
+    "bytes": 16168,
+    "sha256": "8cb7fab6331271d519ff6daf19c77059e50f1fad0cb502b556dc257511814538"
+  },
+  {
+    "archivo": "docs/fuentes/Condiciones_Especificas.docx",
+    "bytes": 21871,
+    "sha256": "dd73e5e24835e75056138936a2121a401ab27ce4779067b8bbacf5c76b11486c"
+  },
+  {
+    "archivo": "docs/fuentes/Condiciones_de_Admisibilidad.docx",
+    "bytes": 15274,
+    "sha256": "582edce9b37fa770749f6239f4d93fa108ea2b508e8aa2396c96d670a13cdc48"
+  },
+  {
+    "archivo": "docs/fuentes/DOCSE_Estructura_y_metodologia.doc",
+    "bytes": 65024,
+    "sha256": "0e60e6ca463cfa6582932c6594a3cd345acbe50cb779f6e9fa61126f7a87be57"
+  },
+  {
+    "archivo": "docs/fuentes/Propuesta_Volto_r2.pdf",
+    "bytes": 268263,
+    "sha256": "a4542c35cec5e4630aff3ccb217c1f72397d22e0ce7ae32244d57226f074703b"
+  },
+  {
+    "archivo": "docs/plan/Plan_Maestro_AESE_Administracion_Cursos_Usuarios_Calificaciones.xlsx",
+    "bytes": 209372,
+    "sha256": "3d079287c012767d73005dd54ef23d4cb57d961ae7dc34c65f0edda62fc98498"
+  },
+  {
+    "archivo": "docs/plan/lectura_csv/Acrónimos.csv",
+    "bytes": 6546,
+    "sha256": "16dcbf1a0a0b5c75214985f337eb25cc89630ab86db1f29379956b3b59c0759d"
+  },
+  {
+    "archivo": "docs/plan/lectura_csv/Alcance funcional.csv",
+    "bytes": 26751,
+    "sha256": "c697dc5a8bd4c3c3ce23e9b7704cbff2c3ba4fbf8e5f3dfd74b90d61095089f5"
+  },
+  {
+    "archivo": "docs/plan/lectura_csv/Backlog.csv",
+    "bytes": 90987,
+    "sha256": "fbce45be6456cbf1ffeb6f3104f6fe4be00dbbaddb77205e9f0aa2446c8b19fb"
+  },
+  {
+    "archivo": "docs/plan/lectura_csv/Calendario e hitos.csv",
+    "bytes": 4426,
+    "sha256": "ae68878fd609fb43cd53c2dbcf2825d8072a69d1705fd3194b43d5ac7288af65"
+  },
+  {
+    "archivo": "docs/plan/lectura_csv/Capacidad y asignaciones.csv",
+    "bytes": 19795,
+    "sha256": "6270e9720e2025770621830f8fdcfa5f6a8dbab694385e570d3809c695b87443"
+  },
+  {
+    "archivo": "docs/plan/lectura_csv/Control de preparación.csv",
+    "bytes": 28810,
+    "sha256": "743315dbebb53abff14f9280a11c3004e05353153bfbc32fbcaa01cafdb30150"
+  },
+  {
+    "archivo": "docs/plan/lectura_csv/Costos y presupuesto.csv",
+    "bytes": 17033,
+    "sha256": "4ab0e407d3bfb66ef636e088edeb0ec41a7b8afc6f8c28161938805623f3490b"
+  },
+  {
+    "archivo": "docs/plan/lectura_csv/Gantt.csv",
+    "bytes": 45651,
+    "sha256": "a150790230bb40328e43f639f203a86ad7c8352d007b7bb4e8c3078893d46e05"
+  },
+  {
+    "archivo": "docs/plan/lectura_csv/Gobierno y cambios.csv",
+    "bytes": 25062,
+    "sha256": "c6d9332e6f1d2ca278bd1273bf40046c5ae954d926c235a7d554a1033facca6e"
+  },
+  {
+    "archivo": "docs/plan/lectura_csv/Inicio.csv",
+    "bytes": 5559,
+    "sha256": "7b341d044fd70930b7c0399360b997e32cd70bc2a443de4e62b93aa63fc43e18"
+  },
+  {
+    "archivo": "docs/plan/lectura_csv/Laboratorio IIS.csv",
+    "bytes": 12395,
+    "sha256": "3a345403408d0371901bb4f85d283a9480ca714f6c47be794ef0df73174d54e2"
+  },
+  {
+    "archivo": "docs/plan/lectura_csv/Sprints.csv",
+    "bytes": 20646,
+    "sha256": "258feb25e9b3c78ae9fefda7252d8e0710687c5c98dc91666401b6b80e594466"
+  },
+  {
+    "archivo": "docs/plan/lectura_csv/Tareas de ejecución.csv",
+    "bytes": 120018,
+    "sha256": "4ea9bbe12e7d63a0c6b11f848f14539c609cad9fb6fa7a225c63b1ae352a5c02"
+  },
+  {
+    "archivo": "docs/plan/lectura_csv/Trazabilidad cartel.csv",
+    "bytes": 93360,
+    "sha256": "d3ab3d7d520fbac676f41cf0caec4ed89529ba96132a151ec69b5fc6252de0c9"
+  },
+  {
+    "archivo": "referencias/prototipo/README.md",
+    "bytes": 1437,
+    "sha256": "7acba66a0dcd500c6b36e9bef8e142cfac755b650ce975d9f652a5d0e93a7cc4"
+  },
+  {
+    "archivo": "referencias/prototipo/index.html",
+    "bytes": 294,
+    "sha256": "22f3b191e584c3c0eb13920f23fe9819fa57026ba6f4df114c5256e3a8798c29"
+  },
+  {
+    "archivo": "referencias/prototipo/package.json",
+    "bytes": 497,
+    "sha256": "3fee28e356df7843c1bcbc33447cf56f6d5ee1c511fc3af7f3a0f27b7452e0c0"
+  },
+  {
+    "archivo": "referencias/prototipo/pnpm-lock.yaml",
+    "bytes": 47327,
+    "sha256": "d0e5648b70754d4795b9e2023f1d33d63ecc03ea660e748adcac0db40cd85603"
+  },
+  {
+    "archivo": "referencias/prototipo/src/aese/AESE.tsx",
+    "bytes": 83781,
+    "sha256": "3c46456ef76610463492b27ebd557a6ac9d3b01ca68ba3652fb67e80924d9c14"
+  },
+  {
+    "archivo": "referencias/prototipo/src/aese/PowerBI.tsx",
+    "bytes": 11039,
+    "sha256": "cecc598f22cd97d94016239873f92ff15d49d385e35b997655189ad6a3f1efe2"
+  },
+  {
+    "archivo": "referencias/prototipo/src/aese/Scorm.tsx",
+    "bytes": 9971,
+    "sha256": "98f962877b651cc58b826e2104d0438ad63743c2f4e05a38d107604800267df2"
+  },
+  {
+    "archivo": "referencias/prototipo/src/aese/_admin.css",
+    "bytes": 6490,
+    "sha256": "fcaf75f2b89c7b1aa0e7c595a861d81e5cc024b94e4803a21d6aea33e9781a78"
+  },
+  {
+    "archivo": "referencias/prototipo/src/aese/_adminModule.tsx",
+    "bytes": 60962,
+    "sha256": "bbee271a0fce32a6638fbe00eefe9648f8596c167eb5ff4ef26eb96d7cee6b2d"
+  },
+  {
+    "archivo": "referencias/prototipo/src/aese/_group.css",
+    "bytes": 28816,
+    "sha256": "504032578d9ae2b9bd94664e97ce93b51c29d4e7bf15fb7f4f49bbbfaab31494"
+  },
+  {
+    "archivo": "referencias/prototipo/src/aese/_trainingModules.tsx",
+    "bytes": 40444,
+    "sha256": "d375d1435d9aa6806fca52a1f889282009ea20d57a052d765b59886da1c4f183"
+  },
+  {
+    "archivo": "referencias/prototipo/src/aese/powerbi.css",
+    "bytes": 11317,
+    "sha256": "79ade42334a2a32dadc2cf1e4d7c7cf01a3dc4cae08a82f37609135f9d91ae3d"
+  },
+  {
+    "archivo": "referencias/prototipo/src/aese/scorm.css",
+    "bytes": 14136,
+    "sha256": "7da95827cc49734fc9fc4aeddd2d605f5cc6e8ded1092a60338c7ce17413090f"
+  },
+  {
+    "archivo": "referencias/prototipo/src/index.css",
+    "bytes": 5760,
+    "sha256": "3935d982402c0101e55b60039685383ade4fd25227d2f4149ba356e6c2932aa3"
+  },
+  {
+    "archivo": "referencias/prototipo/src/main.tsx",
+    "bytes": 1218,
+    "sha256": "5736a14054d12f06e6463c124d2b70f1e3a38d1e2941fd04996bb34d23d31d86"
+  },
+  {
+    "archivo": "referencias/prototipo/vite.config.ts",
+    "bytes": 269,
+    "sha256": "40d14e4382c76e8c4edc991592c8975187b9d393e5daaf9e18808688d30ac58a"
+  }
+]

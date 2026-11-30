@@ -1,0 +1,18 @@
+@model IEnumerable<OtsEval.Domain.Entities.EvaluationCriterion>
+@{ ViewData["Title"] = "Criterios"; }
+<h1 class="page-title">Criterios de evaluación operativa</h1>
+<p class="muted">Parametrización de requerimientos, normativas y conductas observables/medibles.</p>
+<p><a class="btn" href="/Criteria/Create">Nuevo criterio</a></p>
+<table>
+    <tr><th>Código</th><th>Nombre</th><th>Competencia</th><th>Fuente</th><th>Conductas</th></tr>
+    @foreach (var c in Model)
+    {
+        <tr>
+            <td>@c.Code</td>
+            <td>@c.Name</td>
+            <td>@c.Competency?.Name</td>
+            <td>@c.RegulatorySource?.Code</td>
+            <td>@c.Behaviors.Count</td>
+        </tr>
+    }
+</table>

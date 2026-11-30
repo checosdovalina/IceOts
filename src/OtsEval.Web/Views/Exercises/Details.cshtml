@@ -1,0 +1,42 @@
+@model OtsEval.Domain.Entities.Exercise
+@{ ViewData["Title"] = Model.Name; }
+<h1>@Model.Code — @Model.Name</h1>
+<p>@Model.Description</p>
+<p class="muted">Versión @Model.Version · Estandarizado: @(Model.IsStandardized ? "Sí" : "No") — reutilizable y comparable entre sesiones.</p>
+@foreach (var seq in Model.Sequences)
+{
+    <div class="card">
+        <h3>Secuencia: @seq.Name</h3>
+        <table>
+            <tr><th>#</th><th>Paso</th><th>Condiciones iniciales</th><th>Evento</th><th>Acción instructor</th><th>Acción esperada</th></tr>
+            @foreach (var st in seq.Steps.OrderBy(s => s.Order))
+            {
+                <tr>
+                    <td>@st.Order</td>
+                    <td>@st.Title</td>
+                    <td>@st.InitialConditions</td>
+                    <td>@st.EventDescription</td>
+                    <td>@st.InstructorAction</td>
+                    <td>@st.ExpectedOperatorAction</td>
+                </tr>
+            }
+        </table>
+        <form method="post" asp-action="AddStep" class="stack" style="margin-top:0.8rem">
+            <input type="hidden" name="sequenceId" value="@seq.Id" />
+            <input type="hidden" name="exerciseId" value="@Model.Id" />
+            <label>Orden</label><input name="order" type="number" value="@(seq.Steps.Count + 1)" />
+            <label>Título</label><input name="title" required />
+            <label>Condiciones iniciales</label><textarea name="initialConditions"></textarea>
+            <label>Evento</label><textarea name="eventDescription"></textarea>
+            <label>Acción del instructor</label><textarea name="instructorAction"></textarea>
+            <label>Acción esperada del operador</label><textarea name="expectedOperatorAction"></textarea>
+            <button class="btn" type="submit">Agregar paso</button>
+        </form>
+    </div>
+}
+<form method="post" asp-action="AddSequence" class="card stack">
+    <input type="hidden" name="exerciseId" value="@Model.Id" />
+    <label>Nueva secuencia</label>
+    <input name="name" required />
+    <button class="btn" type="submit">Crear secuencia</button>
+</form>

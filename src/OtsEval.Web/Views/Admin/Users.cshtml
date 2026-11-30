@@ -1,0 +1,196 @@
+@using OtsEval.Domain
+@model OtsEval.Web.Models.AdminUsersPageVm
+@{
+    ViewData["Title"] = "Usuarios de aplicación";
+    var tab = Model.Tab;
+    string TabClass(string name) => string.Equals(tab, name, StringComparison.OrdinalIgnoreCase) ? "active" : "";
+}
+<p class="page-kicker">E2 · E.1 Gestión de usuarios · no es expediente F1 ni perfil ocupacional E1</p>
+<h1 class="page-title">Administración de usuarios</h1>
+<p class="muted">Roles contractuales: Administrador, Instructor, Estudiante, Auditor-jefatura. Identidad local de desarrollo; Active Directory ICE y MFA institucional no están verificados en este entorno.</p>
+
+@if (TempData["Error"] is string err) { <p class="error">@err</p> }
+@if (TempData["Ok"] is string ok) { <p class="alert">@ok</p> }
+
+<nav class="subnav" aria-label="Submódulos de usuarios">
+    <a class="@TabClass("directorio")" href="/Admin/Users?tab=directorio">Directorio</a>
+    <a class="@TabClass("perfil")" href="/Admin/Users?tab=perfil@(Model.Selected is null ? "" : "&id=" + Model.Selected.Id)">Perfil y campos</a>
+    <a class="@TabClass("roles")" href="/Admin/Users?tab=roles@(Model.Selected is null ? "" : "&id=" + Model.Selected.Id)">Roles y permisos</a>
+    <a class="@TabClass("cohortes")" href="/Admin/Users?tab=cohortes">Cohortes</a>
+</nav>
+
+@if (tab is "directorio")
+{
+    <form method="get" class="stack card" style="max-width:640px">
+        <input type="hidden" name="tab" value="directorio" />
+        <label for="q">Buscar (nombre, correo, unidad, número)</label>
+        <div class="inline-actions">
+            <input id="q" name="q" value="@Model.Query" placeholder="Filtrar directorio" />
+            <button class="btn" type="submit">Buscar</button>
+        </div>
+    </form>
+
+    <div class="table-wrap card" style="margin-top:1rem">
+        <table>
+            <thead>
+                <tr>
+                    <th>Nombre</th>
+                    <th>Correo</th>
+                    <th>Unidad</th>
+                    <th>Roles</th>
+                    <th>Estado</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var row in Model.Users)
+            {
+                <tr>
+                    <td>@row.FullName</td>
+                    <td>@row.Email</td>
+                    <td>@(row.Department ?? "—")</td>
+                    <td>@row.Roles</td>
+                    <td>
+                        @if (row.IsActive)
+                        { <span class="badge">Activo</span> }
+                        else
+                        { <span class="badge badge-off">Suspendido</span> }
+                    </td>
+                    <td class="inline-actions">
+                        <a class="btn secondary" href="/Admin/Users?tab=perfil&amp;id=@row.Id">Perfil</a>
+                        <a class="btn secondary" href="/Admin/Users?tab=roles&amp;id=@row.Id">Roles</a>
+                        @if (row.IsActive)
+                        {
+                            <form method="post" asp-action="Suspend">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@row.Id" />
+                                <button class="btn secondary" type="submit">Suspender</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <form method="post" asp-action="Reactivate">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@row.Id" />
+                                <button class="btn" type="submit">Reactivar</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+
+    <form method="post" asp-action="CreateUser" class="stack card" style="margin-top:1rem;max-width:520px">
+        <h3>Nuevo usuario de aplicación</h3>
+        <p class="muted">No crea cuentas en Active Directory ICE (ADM-USR-03 / E.2.ii pendientes). La contraseña se guarda solo como hash.</p>
+        <label>Correo</label>
+        <input name="email" type="email" required autocomplete="off" />
+        <label>Nombre completo</label>
+        <input name="fullName" required />
+        <label>Contraseña inicial</label>
+        <input name="password" type="password" required autocomplete="new-password" />
+        <label>Rol ICE</label>
+        <select name="role">
+            @foreach (var r in Model.RoleNames)
+            {
+                <option value="@r">@r</option>
+            }
+        </select>
+        <button class="btn" type="submit">Crear</button>
+    </form>
+}
+else if (tab is "perfil")
+{
+    @if (Model.Selected is null)
+    {
+        <div class="card">
+            <p>Seleccione una cuenta del directorio para editar campos locales.</p>
+            <ul>
+                @foreach (var row in Model.Users)
+                {
+                    <li><a href="/Admin/Users?tab=perfil&amp;id=@row.Id">@row.FullName</a> · @row.Email</li>
+                }
+            </ul>
+        </div>
+    }
+    else
+    {
+        var u = Model.Selected;
+        <form method="post" asp-action="SaveProfile" class="stack card" style="max-width:640px">
+            <h3>Perfil local · @u.Email</h3>
+            <p class="muted">Correo de acceso de solo lectura. Cuando exista AD ICE, los atributos institucionales no se editarán desde esta pantalla.</p>
+            <input type="hidden" name="id" value="@u.Id" />
+            <label>Correo (no editable)</label>
+            <input value="@u.Email" disabled />
+            <label>Nombre completo</label>
+            <input name="fullName" value="@u.FullName" required />
+            <label>Número de empleado (local)</label>
+            <input name="employeeNumber" value="@u.EmployeeNumber" />
+            <label>Unidad / departamento (local)</label>
+            <input name="department" value="@u.Department" />
+            <label>Preferencias</label>
+            <input name="preferences" value="@u.Preferences" />
+            <label>Campos locales (unidad operativa, turno, observaciones de cuenta)</label>
+            <textarea name="localCustomFields" rows="3">@u.LocalCustomFields</textarea>
+            <label>Notas de perfil</label>
+            <textarea name="profileNotes" rows="3">@u.ProfileNotes</textarea>
+            <p class="muted">MFA administrador: @(u.MfaEnabled ? "marcado en Identity local" : "no configurado"). Integración MFA ICE no verificada.</p>
+            <button class="btn" type="submit">Guardar campos locales</button>
+        </form>
+    }
+}
+else if (tab is "roles")
+{
+    <div class="card">
+        <h3>Matriz de roles contractuales (E.1.ii)</h3>
+        <table>
+            <tr><th>Rol</th><th>Alcance en este aplicativo</th></tr>
+            <tr><td>Administrador</td><td>Usuarios, bitácora, formularios. MFA previsto para este rol.</td></tr>
+            <tr><td>Instructor</td><td>Expedientes F1, cursos F2, sesiones OTS F3 (según políticas existentes).</td></tr>
+            <tr><td>Estudiante</td><td>Operador o supervisor en formación: consulta de su aprendizaje, no administración.</td></tr>
+            <tr><td>AuditorJefatura</td><td>Reportes e indicadores; no sustituye certificación E1.</td></tr>
+        </table>
+        <p class="muted">Cohorte ≠ rol: la pestaña Cohortes no concede permisos.</p>
+    </div>
+    @if (Model.Selected is null)
+    {
+        <div class="card" style="margin-top:1rem">
+            <p>Seleccione un usuario para asignar o retirar roles.</p>
+            <ul>
+                @foreach (var row in Model.Users)
+                {
+                    <li><a href="/Admin/Users?tab=roles&amp;id=@row.Id">@row.FullName</a> · @row.Roles</li>
+                }
+            </ul>
+        </div>
+    }
+    else
+    {
+        <div class="card" style="margin-top:1rem">
+            <h3>@Model.Selected.FullName</h3>
+            @foreach (var role in Model.RoleNames)
+            {
+                var has = Model.SelectedRoles.Contains(role);
+                <form method="post" asp-action="SetRole" class="inline-actions" style="margin-bottom:0.45rem">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@Model.Selected.Id" />
+                    <input type="hidden" name="role" value="@role" />
+                    <input type="hidden" name="add" value="@(has ? "false" : "true")" />
+                    <span class="badge">@role</span>
+                    <span class="muted">@(has ? "asignado" : "no asignado")</span>
+                    <button class="btn secondary" type="submit">@(has ? "Retirar" : "Asignar")</button>
+                </form>
+            }
+        </div>
+    }
+}
+else
+{
+    <div class="card">
+        <h3>Cohortes (ADM-USR-02) — fuera de este incremento</h3>
+        <p>La maqueta Figma muestra cohortes junto al directorio. En el cartel ICE, las cuentas de aplicación son E.1; las cohortes no están en E2 F1/F2/F3 y no otorgan roles.</p>
+        <p class="muted">No hay alta, archivo ni membresía en esta entrega. No confundir con perfiles de Operador / Supervisor / Instructor del entregable 1.</p>
+    </div>
+}

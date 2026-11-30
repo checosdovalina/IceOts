@@ -1,0 +1,11 @@
+@model IEnumerable<OtsEval.Web.Controllers.CompetencyReportRow>
+@{ ViewData["Title"] = "Reporte por competencias"; }
+<h1 class="page-title">Reporte por competencias</h1>
+<p><a href="/Reports">Volver</a></p>
+<table>
+    <tr><th>Competencia</th><th>Promedio</th><th>Muestras</th></tr>
+    @foreach (var r in Model)
+    {
+        <tr><td>@r.Competency</td><td>@r.Average.ToString("0.00")</td><td>@r.Samples</td></tr>
+    }
+</table>

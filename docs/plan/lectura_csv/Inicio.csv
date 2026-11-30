@@ -1,0 +1,40 @@
+﻿PLAN MAESTRO AESE — EDICIÓN CONSOLIDADA DE TRABAJO,
+Replanificación: inicio provisional 30-oct-2026; cierre máximo objetivo 30-nov-2027; hito instalable IIS/SQL/Power BI 02-jul-2027. Plazos contractuales originales se conservan como referencia.,
+,
+Recomendación ejecutiva,Ejecutar frentes paralelos sin reducir obligaciones. Hito técnico temprano y cierre acelerado requieren capacidad confirmada y formalización.
+Inicio calendario provisional,"Se usa el viernes 30-oct-2026 como inicio tentativo, a partir de “mañana” respecto al 29-oct-2026. No es confirmación de la notificación contractual; sustituir esta fecha si el acta/orden de inicio indica otra."
+Base temporal recalculada,"28 sprints completos de 14 días hasta 25-nov-2027; ventana administrativa 26–30 nov. Tareas antes S29/S30 reubicadas, no eliminadas."
+Plazos contractuales y presupuesto,E3 contractual M9: 30-jul-2027; E1/E2 contractual M14: 30-dic-2027 como referencia. Nuevo objetivo 30-nov: 31 días después de M12 supuesto; costos no determinados.
+Ajuste del tamaño de iteración,Se conservan iteraciones quincenales; el nuevo límite permite 28 completas más 5 días de cierre. No se finge capacidad equivalente a 30 sprints.
+Hitos fechados desde el inicio tentativo,24-jun paquete listo; 02-jul recepción técnica; E3 M9 30-jul; M12 30-oct; G28 25-nov; cierre máximo objetivo 30-nov; M14 diciembre solo referencia.
+Supuestos y estimaciones,"Story points, sprints y secuencia son una propuesta de planificación, no una promesa de capacidad ni una cuantificación económica. Recalibrar con dedicaciones, velocidad, licencias, infraestructura y presupuesto aprobado."
+Qué contiene este libro,"“Sprints”: 30 iteraciones con objetivos, fechas, historias e incrementos; “Gantt”: actividades, gates y plazos M9/M12/M14; “Costos y presupuesto (sección Impacto presupuestario)”: extensión temporal y escenarios; “Trazabilidad cartel”: numerales y evidencias; “Backlog”: historias; “Gobierno y cambios”: cadencia, decisiones e indicadores."
+Cómo usarlo,"En cada planificación, PO/DOCSE ordena el backlog; equipo descompone historias, estima y confirma capacidad. En la demo el usuario valida evidencia; los cambios de alcance van a backlog y control de cambios. Registrar estado, responsable, fecha y vínculo a evidencia/ticket en las filas del backlog."
+,
+,
+Versión integrada,115 registros de backlog: 99 conservados y 16 detalles/subhistorias no aditivos. 48 tareas de detalle; laboratorio y alcance visual integrados. Sin confirmación de capacidad/aceptación.
+,
+Laboratorio IIS,"17 requisitos/propuestas y límites; vínculo a JUL y contrato, sizing no vinculante."
+Tareas de ejecución (sección Ejecución laboratorio),"11 actividades con fechas, responsables, dependencias y capacidad por estimar."
+Laboratorio IIS (sección Pruebas laboratorio),"13 pruebas/gates, aceptación y campos de evidencia; ninguna ejecución afirmada."
+Costos y presupuesto,"13 partidas sin precios ficticios; entradas, moneda y neto incremental por cotizar."
+Control de versión,"Consolidación solicitada por el usuario: referencia única de planificación, no contrato aprobado. Fechas provisionales y financiación pendientes."
+Uso de estimaciones,357 SP base de referencia y ROM previo 117–190 conservados; nuevos detalles/laboratorio sin estimación neta. No interpretar vacíos como cero.
+Estado real,"Maqueta AESE exportada como código a Figma: interfaz conceptual con datos sintéticos, sin backend/SQL/IIS/AD/MFA/SCORM/BI institucional implementados."
+Origen de funcionalidades,Diseñadas en la maqueta AESE y trasladadas a Figma; no se importó una especificación nueva desde Figma.
+ÍNDICE ÚNICO,14 pestañas agrupadas; se conservan secciones/IDs y criterios de los documentos anteriores.
+Acrónimos,"Abrir sección de trabajo; revisar condiciones, responsables y evidencia."
+Alcance funcional,"Abrir sección de trabajo; revisar condiciones, responsables y evidencia."
+Backlog,"Abrir sección de trabajo; revisar condiciones, responsables y evidencia."
+Sprints,"Abrir sección de trabajo; revisar condiciones, responsables y evidencia."
+Calendario e hitos,"Abrir sección de trabajo; revisar condiciones, responsables y evidencia."
+Gantt,"Abrir sección de trabajo; revisar condiciones, responsables y evidencia."
+Tareas de ejecución,"Abrir sección de trabajo; revisar condiciones, responsables y evidencia."
+Trazabilidad cartel,"Abrir sección de trabajo; revisar condiciones, responsables y evidencia."
+Capacidad y asignaciones,"Abrir sección de trabajo; revisar condiciones, responsables y evidencia."
+Laboratorio IIS,"Abrir sección de trabajo; revisar condiciones, responsables y evidencia."
+Costos y presupuesto,"Abrir sección de trabajo; revisar condiciones, responsables y evidencia."
+Control de preparación,"Abrir sección de trabajo; revisar condiciones, responsables y evidencia."
+Gobierno y cambios,"Abrir sección de trabajo; revisar condiciones, responsables y evidencia."
+Administración añadida,"19 propuestas / 57 tareas desde capturas: cursos, calificaciones, cuentas, permisos y privacidad. Consultar IDs ADM en alcance, backlog, tareas, Gantt, trazabilidad, gobierno y costos; no se añadieron pestañas."
+Límite de la nueva versión,"Preserva 14 pestañas, fechas y obligaciones; nuevas ventanas no son compromiso. Sin SP/horas/costos inventados. La versión para Figma es un prototipo de código con datos temporales, no producción ni conversión a capas nativas."

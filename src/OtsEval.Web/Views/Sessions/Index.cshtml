@@ -1,0 +1,20 @@
+@model IEnumerable<OtsEval.Domain.Entities.TrainingSession>
+@{ ViewData["Title"] = "Sesiones"; }
+<h1 class="page-title">Sesiones de entrenamiento</h1>
+<p class="page-kicker">Registro de simulaciones OTS y evaluaciones de desempeño.</p>
+<p><a class="btn" href="/Sessions/Create">Nueva sesión</a></p>
+<div class="card table-wrap">
+<table>
+    <tr><th>Código</th><th>Título</th><th>Escenario</th><th>Inicio</th><th>Estado</th></tr>
+    @foreach (var s in Model)
+    {
+        <tr>
+            <td><a href="/Sessions/Details/@s.Id">@s.Code</a></td>
+            <td>@s.Title</td>
+            <td>@s.Scenario?.Name</td>
+            <td>@s.StartsAt.LocalDateTime.ToString("g")</td>
+            <td><span class="badge @(s.Status == OtsEval.Domain.SessionStatus.Completada ? "ok" : null)">@s.Status</span></td>
+        </tr>
+    }
+</table>
+</div>

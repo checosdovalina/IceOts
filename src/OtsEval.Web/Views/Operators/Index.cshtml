@@ -1,0 +1,30 @@
+@model IEnumerable<OtsEval.Domain.Entities.OperatorProfile>
+@{
+    ViewData["Title"] = "Expedientes de operadores";
+}
+<h1 class="page-title">Expedientes de operadores</h1>
+<p class="page-kicker">Funcionalidad 1 — perfiles especializados de Coordinación de la Operación del Sistema Eléctrico.</p>
+<p><a class="btn" href="/Operators/Create">Nuevo expediente</a></p>
+<div class="card table-wrap">
+<table>
+    <tr>
+        <th>Nombre</th>
+        <th>Puesto</th>
+        <th>Profesión</th>
+        <th>Horas capacitación</th>
+        <th>Horas OTS</th>
+        <th>Brechas abiertas</th>
+    </tr>
+    @foreach (var p in Model)
+    {
+        <tr>
+            <td><a href="/Operators/Details/@p.Id">@p.FullName</a></td>
+            <td>@p.JobRole</td>
+            <td>@p.Profession</td>
+            <td>@p.Trainings.Sum(t => t.Hours)</td>
+            <td>@p.Simulations.Sum(s => s.Hours)</td>
+            <td>@p.Gaps.Count(g => g.ClosedOn is null)</td>
+        </tr>
+    }
+</table>
+</div>

@@ -1,0 +1,30 @@
+@using OtsEval.Domain
+@{
+    ViewData["Title"] = "Nuevo curso";
+}
+<h1 class="page-title">Nuevo curso virtual</h1>
+<p class="page-kicker">Diseño instruccional LMS (F2)</p>
+<form class="stack card" method="post">
+    @Html.AntiForgeryToken()
+    <div asp-validation-summary="All" class="error"></div>
+    <label>Código</label>
+    <input name="code" placeholder="LMS-SEN-002" />
+    <label>Título</label>
+    <input name="title" required />
+    <label>Resumen</label>
+    <textarea name="summary" rows="3"></textarea>
+    <label>Horas</label>
+    <input type="number" step="0.5" name="hours" value="8" />
+    <label>Eje de formación</label>
+    <input name="trainingAxis" placeholder="Formación inicial / Manual de Operación" />
+    <label>Puesto objetivo</label>
+    <select name="targetRole">
+        @foreach (JobRoleKind r in Enum.GetValues<JobRoleKind>())
+        {
+            <option value="@((int)r)">@r</option>
+        }
+    </select>
+    <label>Porcentaje de aprobación</label>
+    <input type="number" name="passingPercent" value="70" />
+    <button class="btn" type="submit">Crear curso</button>
+</form>

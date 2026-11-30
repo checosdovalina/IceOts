@@ -1,0 +1,33 @@
+@{
+    ViewData["Title"] = "Ingreso";
+}
+<div class="login-screen">
+    <section class="login-panel">
+        <div class="login-wrap card">
+            <h1>Acceso institucional</h1>
+            <p class="muted">Autenticación local. Active Directory y MFA de administradores se activan en el entorno ICE.</p>
+            <form method="post" class="stack" asp-action="Login">
+                <input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl" />
+                <label>Usuario / correo</label>
+                <input name="email" type="email" required placeholder="usuario@ice.go.cr" autocomplete="username" />
+                <label>Contraseña</label>
+                <input name="password" type="password" required autocomplete="current-password" />
+                <div asp-validation-summary="All" class="error"></div>
+                <button class="btn" type="submit">Entrar al centro de entrenamiento</button>
+            </form>
+            <p class="muted" style="margin-top:1rem">Demostración: instructor@ice.go.cr · IceOts#2026</p>
+        </div>
+    </section>
+    <section class="login-hero">
+        <div class="grid-overlay" aria-hidden="true"></div>
+        <div class="logo-mark" style="margin-bottom:1.2rem">ICE</div>
+        <p class="muted" style="letter-spacing:.16em;text-transform:uppercase;font-size:.72rem;font-weight:600">DOCSE · Sistema Eléctrico Nacional</p>
+        <h1>Sitio AESE Operación SE</h1>
+        <p>Plataforma de competencias, entrenamiento en simulador OTS y certificación de operadores, supervisores e instructores.</p>
+        <ul class="hero-stats">
+            <li><strong>F1</strong> Expediente del operador</li>
+            <li><strong>F2</strong> LMS y cursos virtuales — entre con su usuario para ver el catálogo</li>
+            <li><strong>F3</strong> Evaluación OTS / DTS</li>
+        </ul>
+    </section>
+</div>

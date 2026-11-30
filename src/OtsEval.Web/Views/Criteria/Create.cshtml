@@ -1,0 +1,33 @@
+@model OtsEval.Domain.Entities.EvaluationCriterion
+@using OtsEval.Domain.Entities
+@{
+    ViewData["Title"] = "Nuevo criterio";
+    var comps = ViewBag.Competencies as List<Competency> ?? new();
+    var sources = ViewBag.Sources as List<RegulatorySource> ?? new();
+    var scales = ViewBag.Scales as List<RatingScale> ?? new();
+}
+<h1>Nuevo criterio de evaluación</h1>
+<form method="post" class="stack card">
+    <label>Código</label><input name="Code" required />
+    <label>Nombre</label><input name="Name" required />
+    <label>Descripción</label><textarea name="Description"></textarea>
+    <label>Competencia</label>
+    <select name="CompetencyId">
+        <option value="">—</option>
+        @foreach (var c in comps) { <option value="@c.Id">@c.Code @c.Name</option> }
+    </select>
+    <label>Fuente normativa / estándar</label>
+    <select name="RegulatorySourceId">
+        <option value="">—</option>
+        @foreach (var s in sources) { <option value="@s.Id">@s.Code @s.Title</option> }
+    </select>
+    <label>Escala</label>
+    <select name="RatingScaleId">
+        <option value="">—</option>
+        @foreach (var s in scales) { <option value="@s.Id">@s.Name</option> }
+    </select>
+    <label>Conducta observable</label><input name="behavior1" />
+    <label>Cómo se mide</label><input name="measure1" />
+    <label><input type="checkbox" name="IsHumanFactor" value="true" /> Criterio de factores humanos</label>
+    <button class="btn" type="submit">Guardar</button>
+</form>

@@ -1,0 +1,74 @@
+@{
+    var ctrl = ViewContext.RouteData.Values["controller"]?.ToString();
+    var act = ViewContext.RouteData.Values["action"]?.ToString();
+    string Nav(string c, string? a = null) =>
+        (string.Equals(ctrl, c, StringComparison.OrdinalIgnoreCase) && (a is null || string.Equals(act, a, StringComparison.OrdinalIgnoreCase)))
+            ? "active" : "";
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] · Sitio AESE Operación SE</title>
+    <link rel="stylesheet" href="~/css/site.css?v=20261118a" />
+</head>
+<body class="@(User.Identity?.IsAuthenticated == true ? "app-shell" : "auth-shell")">
+    <header class="app-header">
+        <a class="brand" href="/">
+            <div class="logo-mark">ICE</div>
+            <div>
+                <strong>AESE Operación SE</strong>
+                <small>DOCSE · Entrenamiento y certificación de operadores</small>
+            </div>
+        </a>
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <div class="header-end">
+                <span class="sys-live"><span class="pulse"></span> SEN · EN LÍNEA</span>
+                <span class="user-chip">@User.Identity!.Name</span>
+                <a class="btn gold" href="/Account/Logout">Salir</a>
+            </div>
+        }
+    </header>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <div class="layout">
+            <aside class="sidebar">
+                <div class="nav-label">E2 · F1 Expediente</div>
+                <a class="@Nav("Home")" href="/">Tablero de control</a>
+                <a class="@Nav("Operators")" href="/Operators">Expedientes de operadores</a>
+                <div class="nav-label">E2 · F2 Cursos</div>
+                <a class="@Nav("Courses")" href="/Courses">Cursos virtuales</a>
+                <div class="nav-label">E2 · F3 Evaluación OTS</div>
+                <a class="@Nav("Sessions")" href="/Sessions">Sesiones de simulador</a>
+                <a class="@Nav("Exercises")" href="/Exercises">Ejercicios</a>
+                <a class="@Nav("Scenarios")" href="/Scenarios">Escenarios</a>
+                <a class="@Nav("Criteria")" href="/Criteria">Criterios</a>
+                <a class="@Nav("Catalog", "Competencies")" href="/Catalog/Competencies">Competencias</a>
+                <a class="@Nav("Catalog", "Objectives")" href="/Catalog/Objectives">Objetivos</a>
+                <a class="@Nav("Catalog", "Regulations")" href="/Catalog/Regulations">Normativa</a>
+                <div class="nav-label">E2 · B / H Analítica</div>
+                <a class="@Nav("Reports")" href="/Reports">Reportes</a>
+                <a class="@Nav("Traceability")" href="/Traceability">Trazabilidad</a>
+                @if (User.IsInRole("Administrador"))
+                {
+                    <div class="nav-label">E2 · E Seguridad</div>
+                    <a class="@Nav("Admin", "Users")" href="/Admin/Users">Usuarios de aplicación</a>
+                    <a class="@Nav("Admin", "Audit")" href="/Admin/Audit">Bitácora</a>
+                    <a class="@Nav("Catalog", "Forms")" href="/Catalog/Forms">Formularios</a>
+                    <a href="/swagger">API</a>
+                }
+            </aside>
+            <main class="content">
+                @RenderBody()
+            </main>
+        </div>
+    }
+    else
+    {
+        @RenderBody()
+    }
+    <footer class="app-foot">Sitio AESE_Operación SE · ICE DOCSE · Uso institucional</footer>
+</body>
+</html>

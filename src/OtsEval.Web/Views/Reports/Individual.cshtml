@@ -1,0 +1,18 @@
+@model IEnumerable<PerformanceEvaluation>
+@{ ViewData["Title"] = "Reporte individual"; }
+<h1 class="page-title">Reporte individual</h1>
+<p><a href="/Reports">Volver</a></p>
+<table>
+    <tr><th>Fecha</th><th>Participante</th><th>Evaluador</th><th>Sesión</th><th>Resumen</th><th>Puntajes</th></tr>
+    @foreach (var e in Model)
+    {
+        <tr>
+            <td>@e.EvaluatedAt.LocalDateTime.ToString("g")</td>
+            <td>@e.ParticipantName</td>
+            <td>@e.EvaluatorName</td>
+            <td>@e.TrainingSession?.Code</td>
+            <td>@e.Summary</td>
+            <td>@string.Join(", ", e.Scores.Select(s => $"{s.EvaluationCriterion?.Name}:{s.NumericValue}"))</td>
+        </tr>
+    }
+</table>

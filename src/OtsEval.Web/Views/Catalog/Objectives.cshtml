@@ -1,0 +1,17 @@
+@model IEnumerable<OtsEval.Domain.Entities.TrainingObjective>
+@{ ViewData["Title"] = "Objetivos"; }
+<h1>Objetivos de entrenamiento</h1>
+<p class="muted">Objetivos generales, específicos y competencias asociadas.</p>
+<table>
+    <tr><th>Código</th><th>Nivel</th><th>Título</th><th>Padre</th><th>Competencia</th></tr>
+    @foreach (var o in Model)
+    {
+        <tr>
+            <td>@o.Code</td>
+            <td>@o.Level</td>
+            <td>@o.Title</td>
+            <td>@o.Parent?.Code</td>
+            <td>@o.Competency?.Name</td>
+        </tr>
+    }
+</table>

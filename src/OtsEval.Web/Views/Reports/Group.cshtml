@@ -1,0 +1,19 @@
+@model IEnumerable<TrainingSession>
+@{ ViewData["Title"] = "Reporte grupal"; }
+<h1 class="page-title">Reporte grupal</h1>
+<p><a href="/Reports">Volver</a></p>
+<table>
+    <tr><th>Sesión</th><th>Escenario</th><th>Participantes</th><th>Evaluaciones</th><th>Promedio</th></tr>
+    @foreach (var s in Model)
+    {
+        var scores = s.Evaluations.SelectMany(e => e.Scores).Where(x => x.NumericValue.HasValue).ToList();
+        var avg = scores.Count == 0 ? 0 : scores.Average(x => x.NumericValue!.Value);
+        <tr>
+            <td><a href="/Sessions/Details/@s.Id">@s.Code</a> @s.Title</td>
+            <td>@s.Scenario?.Name</td>
+            <td>@s.Participants.Count</td>
+            <td>@s.Evaluations.Count</td>
+            <td>@avg.ToString("0.00")</td>
+        </tr>
+    }
+</table>

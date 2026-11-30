@@ -1,0 +1,10 @@
+@model IEnumerable<OtsEval.Domain.Entities.Competency>
+@{ ViewData["Title"] = "Competencias"; }
+<h1>Competencias</h1>
+<table>
+    <tr><th>Código</th><th>Nombre</th><th>Tipo</th></tr>
+    @foreach (var c in Model)
+    {
+        <tr><td>@c.Code</td><td>@c.Name</td><td>@(c.IsHumanFactor ? c.HumanFactorType?.ToString() : "Técnica")</td></tr>
+    }
+</table>

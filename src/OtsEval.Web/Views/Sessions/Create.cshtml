@@ -1,0 +1,29 @@
+@using OtsEval.Domain.Entities
+@{
+    ViewData["Title"] = "Nueva sesión";
+    var exercises = ViewBag.Exercises as List<Exercise> ?? new();
+    var scenarios = ViewBag.Scenarios as List<Scenario> ?? new();
+}
+<h1 class="page-title">Nueva sesión OTS</h1>
+<form method="post" class="stack card">
+    @Html.AntiForgeryToken()
+    <label>Código</label><input name="code" required />
+    <label>Título</label><input name="title" required />
+    <label>Ejercicio</label>
+    <select name="exerciseId">@foreach (var e in exercises) { <option value="@e.Id">@e.Code @e.Name</option> }</select>
+    <label>Secuencia</label>
+    <select name="trainingSequenceId">
+        <option value="">—</option>
+        @foreach (var e in exercises)
+        {
+            foreach (var q in e.Sequences)
+            {
+                <option value="@q.Id">@e.Code / @q.Name</option>
+            }
+        }
+    </select>
+    <label>Escenario</label>
+    <select name="scenarioId">@foreach (var s in scenarios) { <option value="@s.Id">@s.Code @s.Name</option> }</select>
+    <label>Inicio</label><input type="datetime-local" name="startsAt" required />
+    <button class="btn" type="submit">Crear</button>
+</form>

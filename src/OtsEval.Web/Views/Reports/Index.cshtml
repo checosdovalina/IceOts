@@ -1,0 +1,27 @@
+@{
+    ViewData["Title"] = "Reportes";
+}
+<h1 class="page-title">Reportes e indicadores</h1>
+<p class="muted">Reportes automáticos de sesiones y evaluación. Exportación CSV/JSON. Power BI cuando el ICE habilite el workspace.</p>
+<div class="cards">
+    <a class="card" href="/Reports/Individual"><strong>Individual</strong><p class="muted">Desempeño por operador</p></a>
+    <a class="card" href="/Reports/Group"><strong>Grupal</strong><p class="muted">Por sesión</p></a>
+    <a class="card" href="/Reports/Competencies"><strong>Competencias</strong><p class="muted">Promedios y muestras</p></a>
+    <a class="card" href="/Reports/Scenario"><strong>Escenario</strong><p class="muted">Comparación entre escenarios</p></a>
+    <a class="card" href="/Reports/Historical"><strong>Histórico</strong><p class="muted">Evolución temporal</p></a>
+</div>
+<p>
+    <a class="btn" href="/Reports/Export?type=historico&amp;format=csv">Exportar CSV</a>
+    <a class="btn secondary" href="/Reports/Export?type=competencias&amp;format=csv">Competencias CSV</a>
+</p>
+@if (ViewBag.PowerBiEnabled == true && !string.IsNullOrEmpty(ViewBag.PowerBiUrl as string))
+{
+    <div class="card">
+        <h3>Tablero Power BI</h3>
+        <iframe src="@ViewBag.PowerBiUrl" title="Power BI" style="width:100%;height:480px;border:0"></iframe>
+    </div>
+}
+else
+{
+    <p class="muted">Power BI no está habilitado (appsettings PowerBI:Enabled).</p>
+}

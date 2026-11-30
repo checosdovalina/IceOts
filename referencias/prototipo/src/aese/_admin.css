@@ -1,0 +1,85 @@
+.ad-module { display:grid; gap:13px; min-width:0; }
+.ad-hero { padding:19px 21px; display:flex; align-items:center; justify-content:space-between; gap:16px; border:1px solid #d6e4dc; border-radius:8px; background:linear-gradient(105deg,#e8f1eb,#eff5f0 68%,#e3eeea); }
+.ad-local-mark { display:flex; align-items:center; gap:7px; padding:9px 11px; border:1px solid #d4e3d9; border-radius:5px; background:#f9fcf9; color:#47766d; font:9px 'IBM Plex Mono',monospace; letter-spacing:.04em; white-space:nowrap; }
+.ad-disclaimer { display:flex; align-items:flex-start; gap:9px; padding:10px 12px; border:1px solid #e8d9bd; border-radius:6px; color:#795f3b; background:#faf5eb; font-size:10px; line-height:1.5; }
+.ad-disclaimer svg { flex:none; margin-top:1px; }
+.ad-tabs { margin-bottom:0; }
+.ad-module-body { display:grid; gap:13px; }
+.ad-subnav { display:flex; gap:5px; flex-wrap:wrap; }
+.ad-subnav button { border:1px solid #dce6df; border-radius:5px; color:#667a78; background:#f9fbf8; padding:8px 10px; font-size:10px; }
+.ad-subnav button:hover,.ad-subnav button.selected { color:#236960; background:#e8f1eb; border-color:#b8d0c3; font-weight:700; }
+.ad-panel { overflow:hidden; }
+.ad-panel>.aese-card-head { flex-wrap:wrap; }
+.ad-actions { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+.ad-actions .aese-inline-search { min-width:180px; }
+.ad-toolbar { display:flex; gap:12px; flex-wrap:wrap; padding:12px 15px 3px; }
+.ad-toolbar .ad-field { min-width:170px; flex:1; }
+.ad-field { display:grid; gap:5px; min-width:0; color:#637775; font-size:10px; font-weight:600; }
+.ad-field textarea { min-height:68px; resize:vertical; }
+.ad-body { padding:14px 15px; display:grid; gap:12px; }
+.ad-form-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.ad-two { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px; align-items:start; }
+.ad-table { min-width:700px; }
+.ad-table td b { color:#385153; font-size:10px; }
+.ad-table td small { display:block; margin-top:4px; color:#83918f; font-size:9px; line-height:1.4; }
+.ad-status { display:inline-flex; padding:3px 6px; border-radius:4px; color:#32705f; background:#e4f0e9; font-size:9px; font-weight:700; }
+.ad-status.muted { color:#687776; background:#edf0ed; }
+.ad-listrow { display:flex; align-items:center; gap:10px; min-height:54px; padding:10px 15px; border-bottom:1px solid #edf0ed; }
+.ad-listrow:last-child { border-bottom:0; }
+.ad-listrow>div { min-width:0; flex:1; }
+.ad-listrow b,.ad-listrow small { display:block; }
+.ad-listrow b { color:#385153; font-size:10px; }
+.ad-listrow small { color:#849190; font-size:9px; margin-top:4px; line-height:1.45; }
+.ad-listrow>.aese-text-action { white-space:nowrap; }
+.ad-copy { padding:12px 15px 0; color:#637775; font-size:10px; line-height:1.55; }
+.ad-check { display:flex; gap:8px; align-items:center; font-size:10px; color:#58706d; }
+.ad-check input { accent-color:#287369; }
+.ad-note { padding:9px 10px; border:1px solid #ece3cf; border-radius:5px; background:#f8f5eb; color:#7b6c49; font-size:9px; line-height:1.5; }
+.ad-help { color:#83918f; font-size:9px; line-height:1.5; }
+.ad-grade-edit { display:flex; align-items:end; gap:10px; padding:13px 15px; border-top:1px solid #e8ede9; flex-wrap:wrap; }
+.ad-grade-edit .ad-field { flex:1; min-width:150px; }
+.ad-history { padding:11px 15px; border-bottom:1px solid #edf0ed; }
+.ad-history b,.ad-history small { display:block; }
+.ad-history b { color:#385153; font-size:10px; }
+.ad-history small,.ad-history p { color:#849190; font-size:9px; margin:4px 0 0; line-height:1.5; }
+.ad-history p { color:#637775; }
+.ad-thresholds { padding:10px; background:#f1f5f1; border-radius:5px; color:#4a6965; font:10px 'IBM Plex Mono',monospace; line-height:1.8; }
+.ad-weight { max-width:70px; }
+.ad-scale-note { margin:0; padding:10px 12px; border-left:3px solid #a6c6b4; background:#eef4ef; color:#5f7670; font-size:10px; line-height:1.5; }
+.ad-bulk { display:flex; gap:7px; flex-wrap:wrap; padding:10px 15px 0; }
+.ad-profile-picker { display:flex; align-items:end; gap:12px; }
+.ad-profile-picker .ad-field { flex:1; }
+.ad-avatar-preview { width:96px; height:96px; display:grid; place-items:center; margin:2px auto; border-radius:16px; background:#dfede5; color:#255d54; font:600 22px 'IBM Plex Mono',monospace; }
+.ad-image-preview { display:block; width:120px; height:120px; object-fit:cover; border-radius:12px; margin:0 auto; }
+.ad-facts { display:grid; gap:7px; color:#526b68; font-size:10px; }
+.ad-facts b { color:#355154; }
+.ad-facts p { margin:0; line-height:1.5; }
+.ad-members { display:grid; gap:8px; padding:11px; border:1px solid #e4ebe5; border-radius:5px; background:#f7faf7; }
+.ad-members>b { color:#3b5a56; font-size:10px; }
+.ad-facts label { display:grid; gap:6px; }
+.ad-select { width:190px; max-width:40%; font-size:9px; }
+.ad-inline-actions { display:flex; gap:8px; flex-wrap:wrap; }
+.ad-warning { display:flex; align-items:center; gap:8px; padding:11px; border-radius:5px; color:#805f32; background:#faf2e4; border:1px solid #ead8b9; font-size:10px; line-height:1.5; }
+.ad-modal { max-height:calc(100dvh - 32px); display:flex; flex-direction:column; }
+.ad-modal .aese-modal-body { overflow:auto; }
+.ad-modal .aese-modal-foot { flex:none; }
+.ad-csv { min-height:100px !important; font-family:'IBM Plex Mono',monospace !important; font-size:10px !important; }
+.ad-report-preview { max-height:180px; overflow:auto; padding:9px; border:1px solid #e2eae4; border-radius:5px; color:#536b68; background:#f2f6f2; font:9px/1.5 'IBM Plex Mono',monospace; white-space:pre-wrap; }
+.ad-preview { display:grid; gap:6px; padding:10px; border:1px solid #dce9df; border-radius:5px; background:#f1f7f2; color:#467267; font-size:10px; }
+.ad-preview small { color:#617774; font-size:9px; }
+@media(max-width:760px) {
+ .ad-hero { align-items:flex-start; flex-direction:column; padding:16px; }
+ .ad-local-mark { white-space:normal; }
+ .ad-two,.ad-form-grid { grid-template-columns:1fr; }
+ .ad-actions { width:100%; }
+ .ad-actions .aese-inline-search { flex:1; min-width:120px; }
+ .ad-panel>.aese-card-head { align-items:flex-start; }
+ .ad-toolbar { display:grid; grid-template-columns:1fr; }
+ .ad-grade-edit { align-items:stretch; flex-direction:column; }
+ .ad-grade-edit .aese-btn { width:100%; }
+ .ad-listrow { flex-wrap:wrap; }
+ .ad-listrow>.aese-btn,.ad-select { max-width:100%; }
+ .ad-select { width:100%; }
+ .ad-subnav { flex-wrap:nowrap; overflow-x:auto; padding-bottom:3px; }
+ .ad-subnav button { white-space:nowrap; }
+}

@@ -1,0 +1,289 @@
+@using OtsEval.Domain
+@using OtsEval.Domain.Entities
+@model OperatorProfile
+@{
+    ViewData["Title"] = Model.FullName;
+    var comps = ViewBag.Competencies as List<Competency> ?? new();
+    var canEdit = ViewBag.CanEdit as bool? == true;
+    var showSensitive = ViewBag.ShowSensitive as bool? == true;
+    var trainingHours = Model.Trainings.Sum(t => t.Hours);
+    var otsHours = Model.Simulations.Sum(s => s.Hours);
+    var openGaps = Model.Gaps.Count(g => g.ClosedOn is null);
+}
+<h1 class="page-title">@Model.FullName</h1>
+<p class="muted">@Model.JobRole · @Model.Profession · @Model.EmployeeNumber</p>
+<p class="muted">@ExpedienteRules.CourseCompletionLimitation</p>
+<div class="cards">
+    <div class="card"><div class="muted">Horas de capacitación</div><div class="kpi">@trainingHours</div></div>
+    <div class="card"><div class="muted">Horas OTS</div><div class="kpi">@otsHours</div></div>
+    <div class="card"><div class="muted">Brechas abiertas</div><div class="kpi">@openGaps</div></div>
+    <div class="card"><div class="muted">Eventos registrados</div><div class="kpi">@Model.Events.Count</div></div>
+</div>
+
+<div class="card">
+    <h3>1. Información general</h3>
+    <p>@Model.AcademicTitles</p>
+    <p class="muted">Ingreso: @(Model.HireDate?.ToString("yyyy-MM-dd") ?? "—")</p>
+</div>
+
+<div class="grid-2">
+    <div class="card">
+        <h3>2. Competencias por puesto</h3>
+        <table>
+            <tr><th>Competencia</th><th>Requerido</th><th>Actual</th></tr>
+            @foreach (var c in Model.Competencies)
+            {
+                <tr>
+                    <td>@c.Competency?.Code @c.Competency?.Name</td>
+                    <td>@c.RequiredLevel</td>
+                    <td>@(c.CurrentLevel?.ToString() ?? "—")</td>
+                </tr>
+            }
+        </table>
+        @if (canEdit)
+        {
+            <form method="post" asp-action="AddCompetency" class="stack" style="margin-top:1rem">
+                <input type="hidden" name="id" value="@Model.Id" />
+                <select name="competencyId">@foreach (var c in comps) { <option value="@c.Id">@c.Code @c.Name</option> }</select>
+                <input name="requiredLevel" type="number" step="0.1" value="3" />
+                <input name="currentLevel" type="number" step="0.1" placeholder="Nivel actual" />
+                <button class="btn" type="submit">Asignar competencia</button>
+            </form>
+        }
+    </div>
+    <div class="card">
+        <h3>3. Brechas (duras / blandas)</h3>
+        <table>
+            <tr><th>Origen</th><th>Tipo</th><th>Descripción</th></tr>
+            @foreach (var g in Model.Gaps)
+            {
+                <tr>
+                    <td>@g.Source</td>
+                    <td>@(g.IsHardSkill ? "Dura" : "Blanda")</td>
+                    <td>@g.Competency?.Name — @g.Description</td>
+                </tr>
+            }
+        </table>
+        @if (canEdit)
+        {
+            <form method="post" asp-action="AddGap" class="stack" style="margin-top:1rem">
+                <input type="hidden" name="id" value="@Model.Id" />
+                <select name="competencyId"><option value="">—</option>@foreach (var c in comps) { <option value="@c.Id">@c.Code</option> }</select>
+                <select name="source">@foreach (GapSource s in Enum.GetValues<GapSource>()) { <option value="@((int)s)">@s</option> }</select>
+                <label><input type="checkbox" name="isHardSkill" value="true" checked /> Competencia dura</label>
+                <input name="description" placeholder="Descripción de la brecha" required />
+                <button class="btn" type="submit">Registrar brecha</button>
+            </form>
+        }
+    </div>
+</div>
+
+<div class="card">
+    <h3>4. Capacitación</h3>
+    <table>
+        <tr><th>Curso</th><th>Horas</th><th>Modalidad</th><th>Tipo</th><th>Instructor/empresa</th><th>Eje / módulo</th><th>Certificado</th><th>Vigencia</th></tr>
+        @foreach (var t in Model.Trainings)
+        {
+            <tr>
+                <td>@t.Title</td>
+                <td>@t.Hours</td>
+                <td>@t.Modality</td>
+                <td>@t.Origin</td>
+                <td>@t.InstructorOrCompany</td>
+                <td>@t.TrainingAxis / @t.Module</td>
+                <td>@t.CertificateKind</td>
+                <td>@(t.ExpiresOn?.ToString("yyyy-MM-dd") ?? "—")</td>
+            </tr>
+        }
+    </table>
+    @if (canEdit)
+    {
+        <form method="post" asp-action="AddTraining" class="stack" style="margin-top:1rem">
+            <input type="hidden" name="id" value="@Model.Id" />
+            <input name="title" placeholder="Nombre del curso" required />
+            <input name="hours" type="number" step="0.5" placeholder="Horas" required />
+            <select name="modality">@foreach (TrainingModality m in Enum.GetValues<TrainingModality>()) { <option value="@((int)m)">@m</option> }</select>
+            <select name="origin">@foreach (TrainingOrigin o in Enum.GetValues<TrainingOrigin>()) { <option value="@((int)o)">@o</option> }</select>
+            <input name="instructorOrCompany" placeholder="Instructor o empresa" />
+            <input name="trainingAxis" placeholder="Eje de formación" />
+            <input name="module" placeholder="Módulo" />
+            <select name="certificateKind">@foreach (CertificateKind k in Enum.GetValues<CertificateKind>()) { <option value="@((int)k)">@k</option> }</select>
+            <input type="date" name="issuedOn" />
+            <input type="date" name="expiresOn" />
+            <button class="btn" type="submit">Registrar capacitación</button>
+        </form>
+    }
+</div>
+
+<div class="grid-2">
+    <div class="card">
+        <h3>5. Simulaciones OTS</h3>
+        <table>
+            <tr><th>Horas</th><th>Eje</th><th>Módulo</th><th>Sesión</th></tr>
+            @foreach (var s in Model.Simulations)
+            {
+                <tr>
+                    <td>@s.Hours</td>
+                    <td>@s.TrainingAxis</td>
+                    <td>@s.Module</td>
+                    <td>@s.TrainingSession?.Code</td>
+                </tr>
+            }
+        </table>
+        @if (canEdit)
+        {
+            <form method="post" asp-action="AddSimulation" class="stack" style="margin-top:1rem">
+                <input type="hidden" name="id" value="@Model.Id" />
+                <input name="hours" type="number" step="0.5" placeholder="Horas" required />
+                <input name="trainingAxis" placeholder="Eje" />
+                <input name="module" placeholder="Módulo" />
+                <button class="btn" type="submit">Registrar simulación</button>
+            </form>
+        }
+    </div>
+    <div class="card">
+        <h3>6. Impacto de entrenamientos</h3>
+        <table>
+            <tr><th>Indicador</th><th>Valor</th><th>Periodo</th></tr>
+            @foreach (var i in Model.Impacts)
+            {
+                <tr><td>@i.IndicatorName</td><td>@i.Value</td><td>@i.Period</td></tr>
+            }
+        </table>
+        @if (canEdit)
+        {
+            <form method="post" asp-action="AddImpact" class="stack" style="margin-top:1rem">
+                <input type="hidden" name="id" value="@Model.Id" />
+                <input name="indicatorName" placeholder="Indicador" required />
+                <input name="value" placeholder="Valor" required />
+                <input name="period" placeholder="Periodo" />
+                <input name="notes" placeholder="Notas" />
+                <button class="btn" type="submit">Registrar impacto</button>
+            </form>
+        }
+    </div>
+</div>
+
+<div class="card">
+    <h3>7. Eventos relevantes</h3>
+    <table>
+        <tr><th>Fecha</th><th>Tipo</th><th>Descripción</th></tr>
+        @foreach (var e in Model.Events)
+        {
+            <tr><td>@e.OccurredAt.LocalDateTime.ToString("yyyy-MM-dd")</td><td>@e.Kind</td><td>@e.Description</td></tr>
+        }
+    </table>
+    @if (canEdit)
+    {
+        <form method="post" asp-action="AddEvent" class="stack" style="margin-top:1rem">
+            <input type="hidden" name="id" value="@Model.Id" />
+            <select name="kind">@foreach (OperationalEventKind k in Enum.GetValues<OperationalEventKind>()) { <option value="@((int)k)">@k</option> }</select>
+            <input type="datetime-local" name="occurredAt" required />
+            <input name="description" placeholder="Descripción" required />
+            <button class="btn" type="submit">Registrar evento</button>
+        </form>
+    }
+</div>
+
+@if (showSensitive)
+{
+    <div class="grid-2">
+        <div class="card">
+            <h3>8. Errores operativos (sensible)</h3>
+            <table>
+                <tr><th>Fecha</th><th>Severidad</th><th>Descripción</th></tr>
+                @foreach (var e in Model.Errors)
+                {
+                    <tr><td>@e.OccurredAt.LocalDateTime.ToString("yyyy-MM-dd")</td><td>@e.Severity</td><td>@e.Description</td></tr>
+                }
+            </table>
+            @if (canEdit)
+            {
+                <form method="post" asp-action="AddError" class="stack" style="margin-top:1rem">
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <input type="datetime-local" name="occurredAt" required />
+                    <input name="severity" placeholder="Severidad" />
+                    <input name="description" placeholder="Descripción" required />
+                    <button class="btn" type="submit">Registrar error</button>
+                </form>
+            }
+        </div>
+        <div class="card">
+            <h3>9. Incumplimiento Manual de Operación (sensible)</h3>
+            <table>
+                <tr><th>Fecha</th><th>Requisito</th><th>Descripción</th></tr>
+                @foreach (var n in Model.ManualNonCompliances)
+                {
+                    <tr><td>@n.OccurredAt.LocalDateTime.ToString("yyyy-MM-dd")</td><td>@n.ManualRequirement</td><td>@n.Description</td></tr>
+                }
+            </table>
+            @if (canEdit)
+            {
+                <form method="post" asp-action="AddNonCompliance" class="stack" style="margin-top:1rem">
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <input type="datetime-local" name="occurredAt" required />
+                    <input name="manualRequirement" placeholder="Requisito del Manual" required />
+                    <input name="description" placeholder="Descripción" required />
+                    <button class="btn" type="submit">Registrar incumplimiento</button>
+                </form>
+            }
+        </div>
+    </div>
+}
+else
+{
+    <p class="alert">Los registros de errores operativos e incumplimientos del Manual de Operación están restringidos por rol.</p>
+}
+
+<div class="grid-2">
+    <div class="card">
+        <h3>10. Visitas técnicas ICE</h3>
+        <table>
+            <tr><th>Fecha</th><th>Tipo</th><th>Instalación</th><th>Horas</th></tr>
+            @foreach (var v in Model.Visits)
+            {
+                <tr><td>@v.VisitedOn.ToString("yyyy-MM-dd")</td><td>@v.FacilityKind</td><td>@v.FacilityName</td><td>@v.Hours</td></tr>
+            }
+        </table>
+        @if (canEdit)
+        {
+            <form method="post" asp-action="AddVisit" class="stack" style="margin-top:1rem">
+                <input type="hidden" name="id" value="@Model.Id" />
+                <select name="facilityKind">@foreach (FacilityKind k in Enum.GetValues<FacilityKind>()) { <option value="@((int)k)">@k</option> }</select>
+                <input name="facilityName" placeholder="Planta o subestación" required />
+                <input type="date" name="visitedOn" required />
+                <input name="hours" type="number" step="0.5" placeholder="Horas" />
+                <input name="notes" placeholder="Notas" />
+                <button class="btn" type="submit">Registrar visita</button>
+            </form>
+        }
+    </div>
+    <div class="card">
+        <h3>11. Experiencia en puestos</h3>
+        <table>
+            <tr><th>Área</th><th>Puesto</th><th>Desde</th><th>Hasta</th><th>Meses</th></tr>
+            @foreach (var x in Model.Experiences)
+            {
+                <tr>
+                    <td>@x.Area</td>
+                    <td>@x.PositionTitle</td>
+                    <td>@x.StartedOn.ToString("yyyy-MM-dd")</td>
+                    <td>@(x.EndedOn?.ToString("yyyy-MM-dd") ?? "Actual")</td>
+                    <td>@x.Months</td>
+                </tr>
+            }
+        </table>
+        @if (canEdit)
+        {
+            <form method="post" asp-action="AddExperience" class="stack" style="margin-top:1rem">
+                <input type="hidden" name="id" value="@Model.Id" />
+                <select name="area">@foreach (ExperienceArea a in Enum.GetValues<ExperienceArea>()) { <option value="@((int)a)">@a</option> }</select>
+                <input name="positionTitle" placeholder="Puesto" />
+                <input type="date" name="startedOn" required />
+                <input type="date" name="endedOn" />
+                <button class="btn" type="submit">Registrar experiencia</button>
+            </form>
+        }
+    </div>
+</div>
+<p><a href="/Operators">Volver al listado</a></p>

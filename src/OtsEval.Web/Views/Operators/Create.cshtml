@@ -1,0 +1,35 @@
+@using OtsEval.Domain
+@using Microsoft.AspNetCore.Identity
+@using OtsEval.Infrastructure.Identity
+@{
+    ViewData["Title"] = "Nuevo expediente";
+    var students = ViewBag.Students as IList<ApplicationUser> ?? new List<ApplicationUser>();
+}
+<h1 class="page-title">Nuevo expediente de operador</h1>
+<form class="stack card" method="post">
+    @Html.AntiForgeryToken()
+    <div asp-validation-summary="All" class="error"></div>
+    <label>Usuario (operador)</label>
+    <select name="userId" required>
+        @foreach (var u in students)
+        {
+            <option value="@u.Id">@u.FullName — @u.Email</option>
+        }
+    </select>
+    <label>Número de empleado</label>
+    <input name="employeeNumber" />
+    <label>Profesión</label>
+    <input name="profession" required />
+    <label>Títulos académicos</label>
+    <textarea name="academicTitles" rows="2"></textarea>
+    <label>Puesto</label>
+    <select name="jobRole">
+        @foreach (JobRoleKind r in Enum.GetValues<JobRoleKind>())
+        {
+            <option value="@((int)r)">@r</option>
+        }
+    </select>
+    <label>Fecha de ingreso</label>
+    <input type="date" name="hireDate" />
+    <button class="btn" type="submit">Crear expediente</button>
+</form>

@@ -1,0 +1,17 @@
+@model IEnumerable<PerformanceEvaluation>
+@{ ViewData["Title"] = "Reporte histórico"; }
+<h1 class="page-title">Reporte histórico</h1>
+<p><a href="/Reports">Volver</a></p>
+<table>
+    <tr><th>Fecha</th><th>Sesión</th><th>Participante</th><th>Evaluador</th><th>Resumen</th></tr>
+    @foreach (var e in Model)
+    {
+        <tr>
+            <td>@e.EvaluatedAt.LocalDateTime.ToString("g")</td>
+            <td>@e.TrainingSession?.Code</td>
+            <td>@e.ParticipantName</td>
+            <td>@e.EvaluatorName</td>
+            <td>@e.Summary</td>
+        </tr>
+    }
+</table>

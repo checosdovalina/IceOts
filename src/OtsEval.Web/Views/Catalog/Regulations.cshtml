@@ -1,0 +1,16 @@
+@model IEnumerable<OtsEval.Domain.Entities.RegulatorySource>
+@{ ViewData["Title"] = "Normativa"; }
+<h1>Requerimientos, normativas y estándares</h1>
+<table>
+    <tr><th>Código</th><th>Tipo</th><th>Título</th><th>Versión</th><th>Vigencia</th></tr>
+    @foreach (var r in Model)
+    {
+        <tr>
+            <td>@r.Code</td>
+            <td>@r.Kind</td>
+            <td>@r.Title</td>
+            <td>@r.Version</td>
+            <td>@r.EffectiveFrom?.ToString("yyyy-MM-dd")</td>
+        </tr>
+    }
+</table>

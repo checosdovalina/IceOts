@@ -1,0 +1,125 @@
+@using OtsEval.Domain
+@using OtsEval.Domain.Entities
+@model VirtualCourse
+@{
+    ViewData["Title"] = Model.Title;
+    var enrollment = ViewBag.Enrollment as CourseEnrollment;
+    var canAuthor = ViewBag.CanAuthor as bool? ?? false;
+    var lessons = Model.Modules.OrderBy(m => m.SortOrder).SelectMany(m => m.Lessons.OrderBy(l => l.SortOrder)).ToList();
+}
+<p class="page-kicker">LMS · @Model.Code</p>
+<h1 class="page-title">@Model.Title</h1>
+<p class="muted">@Model.Summary</p>
+<p>
+    <span class="badge">@Model.Hours h</span>
+    <span class="badge">@Model.TrainingAxis</span>
+    <span class="badge">Aprobación @Model.PassingPercent%</span>
+    @if (Model.IsPublished)
+    {
+        <span class="badge ok">Publicado</span>
+    }
+    else
+    {
+        <span class="badge">Borrador</span>
+    }
+</p>
+
+@if (Model.Competencies.Count > 0)
+{
+    <p>
+        @foreach (var cc in Model.Competencies)
+        {
+            <span class="badge">@cc.Competency?.Code @cc.Competency?.Name</span>
+        }
+    </p>
+}
+
+@if (enrollment is not null)
+{
+    <div class="card" style="margin-bottom:1rem">
+        <div class="muted">Progreso</div>
+        <div class="progress" style="margin:0.5rem 0"><span style="width:@enrollment.ProgressPercent.ToString("0")%"></span></div>
+        <strong>@enrollment.ProgressPercent.ToString("0.#")%</strong>
+        @if (enrollment.CompletedAt is not null)
+        {
+            <span class="badge ok">Aprobado · horas en expediente</span>
+        }
+    </div>
+}
+else
+{
+    <form method="post" asp-action="Enroll" asp-route-id="@Model.Id" style="margin-bottom:1rem">
+        @Html.AntiForgeryToken()
+        <button class="btn" type="submit">Inscribirme</button>
+    </form>
+}
+
+@if (canAuthor)
+{
+    <form method="post" asp-action="Publish" asp-route-id="@Model.Id" style="margin-bottom:1rem">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="publish" value="@(Model.IsPublished ? "false" : "true")" />
+        <button class="btn secondary" type="submit">@(Model.IsPublished ? "Pasar a borrador" : "Publicar curso")</button>
+    </form>
+}
+
+@foreach (var mod in Model.Modules.OrderBy(m => m.SortOrder))
+{
+    <div class="card" style="margin-bottom:1rem">
+        <h3>Módulo @mod.SortOrder. @mod.Title</h3>
+        @if (!string.IsNullOrWhiteSpace(mod.Description))
+        {
+            <p class="muted">@mod.Description</p>
+        }
+        <ul>
+            @foreach (var l in mod.Lessons.OrderBy(x => x.SortOrder))
+            {
+                var done = enrollment?.Lessons.Any(p => p.CourseLessonId == l.Id && p.CompletedAt != null) == true;
+                <li>
+                    <a href="/Courses/Lesson/@l.Id">@l.Title</a>
+                    <span class="muted">· @l.Minutes min · @l.Kind</span>
+                    @if (done)
+                    {
+                        <span class="badge ok">Hecha</span>
+                    }
+                </li>
+            }
+        </ul>
+        @if (canAuthor)
+        {
+            <form class="stack" method="post" asp-action="AddLesson" style="margin-top:0.8rem">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="moduleId" value="@mod.Id" />
+                <label>Nueva lección</label>
+                <input name="title" required placeholder="Título" />
+                <textarea name="body" rows="3" placeholder="Contenido"></textarea>
+                <input type="number" name="minutes" value="15" />
+                <select name="kind">
+                    @foreach (LessonKind k in Enum.GetValues<LessonKind>())
+                    {
+                        <option value="@((int)k)">@k</option>
+                    }
+                </select>
+                <button class="btn secondary" type="submit">Agregar lección</button>
+            </form>
+        }
+    </div>
+}
+
+@if (canAuthor)
+{
+    <div class="card">
+        <h3>Nuevo módulo</h3>
+        <form class="stack" method="post" asp-action="AddModule">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="courseId" value="@Model.Id" />
+            <label>Título</label>
+            <input name="title" required />
+            <label>Descripción</label>
+            <input name="description" />
+            <button class="btn" type="submit">Agregar módulo</button>
+        </form>
+    </div>
+}
+
+<p><a href="/Courses">Volver al catálogo</a></p>

@@ -1,0 +1,8 @@
+@{ ViewData["Title"] = "Habilitar MFA"; }
+<div class="card">
+    <h1>MFA obligatorio para administradores</h1>
+    <p>Por política de seguridad ICE, las cuentas de administrador deben usar autenticación multifactor.</p>
+    <form method="post" asp-action="EnableMfaConfirm">
+        <button class="btn" type="submit">Generar clave de autenticador</button>
+    </form>
+</div>

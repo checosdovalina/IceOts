@@ -1,0 +1,111 @@
+@using Microsoft.AspNetCore.Identity
+@using OtsEval.Infrastructure.Identity
+@model TrainingSession
+@{
+    ViewData["Title"] = Model.Code;
+    var criteria = ViewBag.Criteria as List<EvaluationCriterion> ?? new();
+    var students = ViewBag.Students as IList<ApplicationUser> ?? new List<ApplicationUser>();
+    var instructors = ViewBag.Instructors as IList<ApplicationUser> ?? new List<ApplicationUser>();
+}
+<h1 class="page-title">@Model.Code — @Model.Title</h1>
+<p class="muted">@Model.Scenario?.Name · @Model.Exercise?.Name · @Model.Status · @Model.Location</p>
+<form method="post" asp-action="SetStatus" class="stack" style="max-width:280px">
+    <input type="hidden" name="id" value="@Model.Id" />
+    <select name="status">@foreach (SessionStatus st in Enum.GetValues<SessionStatus>()) { <option value="@((int)st)" selected="@(st == Model.Status)">@st</option> }</select>
+    <button class="btn" type="submit">Actualizar estado</button>
+</form>
+
+<div class="grid-2" style="margin-top:1rem">
+    <div class="card">
+        <h3>Participantes</h3>
+        <ul>@foreach (var p in Model.Participants) { <li>@p.DisplayName</li> }</ul>
+        <form method="post" asp-action="AddParticipant" class="stack">
+            <input type="hidden" name="sessionId" value="@Model.Id" />
+            <select name="userId">@foreach (var u in students) { <option value="@u.Id">@u.FullName</option> }</select>
+            <button class="btn" type="submit">Agregar operador</button>
+        </form>
+    </div>
+    <div class="card">
+        <h3>Evaluadores (colaborativo)</h3>
+        <ul>@foreach (var e in Model.Evaluators) { <li>@e.DisplayName @(e.IsHumanFactorsSpecialist ? "(HF)" : "")</li> }</ul>
+        <form method="post" asp-action="AddEvaluator" class="stack">
+            <input type="hidden" name="sessionId" value="@Model.Id" />
+            <select name="userId">@foreach (var u in instructors) { <option value="@u.Id">@u.FullName</option> }</select>
+            <label><input type="checkbox" name="hf" value="true" /> Especialista factores humanos</label>
+            <button class="btn" type="submit">Agregar evaluador</button>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <h3>Bitácora de instructores</h3>
+    <table>
+        <tr><th>Fecha/hora</th><th>Instructor</th><th>Escenario</th><th>Participante</th><th>Observación</th></tr>
+        @foreach (var o in Model.Observations.OrderBy(x => x.RecordedAt))
+        {
+            <tr>
+                <td>@o.RecordedAt.LocalDateTime.ToString("g")</td>
+                <td>@o.InstructorName</td>
+                <td>@Model.Scenario?.Name</td>
+                <td>@o.ParticipantName</td>
+                <td>@o.Comment</td>
+            </tr>
+        }
+    </table>
+    <form method="post" asp-controller="Observations" asp-action="Create" class="stack" style="margin-top:0.8rem">
+        <input type="hidden" name="sessionId" value="@Model.Id" />
+        <select name="participantUserId">
+            <option value="">—</option>
+            @foreach (var p in Model.Participants) { <option value="@p.UserId">@p.DisplayName</option> }
+        </select>
+        <textarea name="comment" placeholder="Observación" required></textarea>
+        <button class="btn" type="submit">Registrar anotación</button>
+    </form>
+</div>
+
+<div class="card">
+    <h3>Evaluación basada en desempeño</h3>
+    @foreach (var ev in Model.Evaluations)
+    {
+        <p><strong>@ev.ParticipantName</strong> por @ev.EvaluatorName — @ev.Summary</p>
+        <ul>
+            @foreach (var s in ev.Scores) { <li>@s.EvaluationCriterion?.Name: @s.NumericValue @s.Notes</li> }
+            @foreach (var f in ev.Feedback) { <li>@f.Kind: @f.Text</li> }
+            @foreach (var h in ev.HumanFactorObservations) { <li>HF @h.Factor (@h.SpecialistName): @h.Observation (@h.Score)</li> }
+        </ul>
+    }
+    <form method="post" asp-controller="Evaluations" asp-action="Create" class="stack">
+        <input type="hidden" name="sessionId" value="@Model.Id" />
+        <select name="participantUserId">@foreach (var p in Model.Participants) { <option value="@p.UserId">@p.DisplayName</option> }</select>
+        <textarea name="summary" placeholder="Resumen"></textarea>
+        <select name="criterionId">@foreach (var c in criteria) { <option value="@c.Id">@c.Code @c.Name</option> }</select>
+        <input name="score" type="number" step="0.1" min="1" max="4" value="3" />
+        <input name="notes" placeholder="Notas" />
+        <select name="feedbackKind">@foreach (FeedbackKind k in Enum.GetValues<FeedbackKind>()) { <option value="@((int)k)">@k</option> }</select>
+        <input name="feedbackText" placeholder="Retroalimentación / correctiva / mejora / entrenamiento extra" />
+        <select name="hfType">
+            <option value="">Sin HF</option>
+            @foreach (HumanFactorType t in Enum.GetValues<HumanFactorType>()) { <option value="@((int)t)">@t</option> }
+        </select>
+        <input name="hfObs" placeholder="Observación de factores humanos" />
+        <input name="hfScore" type="number" step="0.1" placeholder="Puntaje HF" />
+        <button class="btn" type="submit">Registrar evaluación</button>
+    </form>
+</div>
+
+<div class="card">
+    <h3>Evidencias</h3>
+    <ul>
+        @foreach (var e in Model.Evidence)
+        {
+            <li>@e.Type @e.FileName — <a href="/Evidence/Download/@e.Id">descargar</a></li>
+        }
+    </ul>
+    <form method="post" asp-controller="Evidence" asp-action="Upload" enctype="multipart/form-data" class="stack">
+        <input type="hidden" name="sessionId" value="@Model.Id" />
+        <input type="file" name="file" required />
+        <select name="type">@foreach (EvidenceType t in Enum.GetValues<EvidenceType>()) { <option value="@((int)t)">@t</option> }</select>
+        <button class="btn" type="submit">Adjuntar evidencia</button>
+    </form>
+</div>
+<p><a href="/Sessions">Volver</a></p>

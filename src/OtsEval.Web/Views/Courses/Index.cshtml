@@ -1,0 +1,80 @@
+@using OtsEval.Domain.Entities
+@model IEnumerable<VirtualCourse>
+@{
+    ViewData["Title"] = "Cursos virtuales";
+    var mine = (ViewBag.Mine as IEnumerable<CourseEnrollment>)?.ToList() ?? new();
+    var canAuthor = ViewBag.CanAuthor as bool? ?? false;
+}
+<p class="page-kicker">Funcionalidad 2 · LMS</p>
+<h1 class="page-title">Cursos virtuales</h1>
+<p class="muted">Capacitación ADDIE asíncrona. El aprovechamiento se refleja en el expediente del operador (F1).</p>
+@if (canAuthor)
+{
+    <p><a class="btn" href="/Courses/Create">Nuevo curso</a></p>
+}
+
+@if (mine.Count > 0)
+{
+    <div class="card" style="margin-bottom:1.2rem">
+        <h3>Mis inscripciones</h3>
+        <table>
+            <tr><th>Curso</th><th>Progreso</th><th>Cuestionario</th><th>Estado</th></tr>
+            @foreach (var e in mine)
+            {
+                <tr>
+                    <td><a href="/Courses/Details/@e.VirtualCourseId">@e.Course?.Code</a> @e.Course?.Title</td>
+                    <td>
+                        <div class="progress"><span style="width:@e.ProgressPercent.ToString("0")%"></span></div>
+                        <span class="muted">@e.ProgressPercent.ToString("0.#")%</span>
+                    </td>
+                    <td>@(e.QuizScore is null ? "—" : $"{e.QuizScore:0.#}%")</td>
+                    <td>
+                        @if (e.CompletedAt is not null)
+                        {
+                            <span class="badge ok">Aprobado</span>
+                        }
+                        else
+                        {
+                            <span class="badge">En curso</span>
+                        }
+                    </td>
+                </tr>
+            }
+        </table>
+    </div>
+}
+
+<div class="cards">
+    @foreach (var c in Model)
+    {
+        var lessons = c.Modules.SelectMany(m => m.Lessons).Count();
+        <div class="card">
+            <div class="muted">@c.Code</div>
+            <h3>@c.Title</h3>
+            <p class="muted">@c.Summary</p>
+            <p>
+                <span class="badge">@c.Hours h</span>
+                <span class="badge">@lessons lecciones</span>
+                @if (c.IsPublished)
+                {
+                    <span class="badge ok">Publicado</span>
+                }
+                else
+                {
+                    <span class="badge">Borrador</span>
+                }
+            </p>
+            <p><a class="btn" href="/Courses/Details/@c.Id">Abrir</a></p>
+        </div>
+    }
+</div>
+@if (!Model.Any())
+{
+    <div class="card">
+        <p>No hay cursos publicados todavía.</p>
+        @if (canAuthor)
+        {
+            <p><a class="btn" href="/Courses/Create">Crear el primer curso</a></p>
+        }
+    </div>
+}

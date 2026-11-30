@@ -1,0 +1,15 @@
+bin/
+obj/
+.vs/
+.idea/
+*.user
+*.suo
+App_Data/
+*.db
+*.db-shm
+*.db-wal
+.pydeps/
+.DS_Store
+appsettings.*.local.json
+secrets.json
+node_modules/

@@ -1,0 +1,86 @@
+@using OtsEval.Domain
+@using OtsEval.Domain.Entities
+@model CourseLesson
+@{
+    ViewData["Title"] = Model.Title;
+    var enrollment = ViewBag.Enrollment as CourseEnrollment;
+    var progress = ViewBag.Progress as LessonProgress;
+    var flat = ViewBag.FlatLessons as List<CourseLesson> ?? new();
+    var idx = flat.FindIndex(l => l.Id == Model.Id);
+    var prev = idx > 0 ? flat[idx - 1] : null;
+    var next = idx >= 0 && idx < flat.Count - 1 ? flat[idx + 1] : null;
+    var course = Model.Module?.Course;
+    var quizScore = TempData["QuizScore"] as string;
+}
+<p class="page-kicker">@course?.Code · @Model.Module?.Title</p>
+<h1 class="page-title">@Model.Title</h1>
+<p class="muted">@Model.Kind · @Model.Minutes min</p>
+
+@if (progress?.CompletedAt != null)
+{
+    <p><span class="badge ok">Completada</span> @if (progress.Score is not null) { <span class="badge">@progress.Score.Value.ToString("0.#")%</span> }</p>
+}
+@if (quizScore is not null)
+{
+    <p class="alert">Resultado del cuestionario: @quizScore%</p>
+}
+
+<div class="card lesson-body" style="margin-bottom:1rem">
+    @foreach (var para in (Model.Body ?? "").Split('\n'))
+    {
+        if (!string.IsNullOrWhiteSpace(para))
+        {
+            <p>@para</p>
+        }
+    }
+</div>
+
+@if (Model.Kind == LessonKind.Cuestionario && Model.Questions.Count > 0)
+{
+    <form class="stack card" method="post" asp-action="SubmitQuiz" asp-route-id="@Model.Id">
+        @Html.AntiForgeryToken()
+        @{ var n = 1; }
+        @foreach (var q in Model.Questions.OrderBy(x => x.SortOrder))
+        {
+            <fieldset style="border:0;padding:0;margin:0 0 1rem">
+                <legend style="font-weight:600">@n. @q.Prompt</legend>
+                @{
+                    var opts = new[] { q.OptionA, q.OptionB, q.OptionC, q.OptionD };
+                }
+                @for (var i = 0; i < opts.Length; i++)
+                {
+                    if (string.IsNullOrWhiteSpace(opts[i])) { continue; }
+                    <label style="display:flex;gap:.5rem;text-transform:none;letter-spacing:0;font-weight:400;color:var(--ice-text)">
+                        <input type="radio" name="q_@q.Id" value="@i" required style="width:auto" />
+                        @opts[i]
+                    </label>
+                }
+            </fieldset>
+            n++;
+        }
+        <button class="btn" type="submit" @(enrollment is null ? "disabled" : null)>Enviar cuestionario</button>
+    </form>
+}
+else if (enrollment is not null && progress?.CompletedAt is null)
+{
+    <form method="post" asp-action="CompleteLesson" asp-route-id="@Model.Id">
+        @Html.AntiForgeryToken()
+        <button class="btn" type="submit">Marcar como leída</button>
+    </form>
+}
+else if (enrollment is null)
+{
+    <p class="muted">Inscríbase en el curso para registrar progreso.</p>
+}
+
+<p style="margin-top:1.2rem">
+    @if (prev is not null)
+    {
+        <a class="btn secondary" href="/Courses/Lesson/@prev.Id">Anterior</a>
+    }
+    @if (next is not null)
+    {
+        <a class="btn" href="/Courses/Lesson/@next.Id">Siguiente</a>
+    }
+    <a class="btn secondary" href="/Courses/Details/@course?.Id">Temario</a>
+</p>

@@ -1,0 +1,31 @@
+@model IEnumerable<OtsEval.Domain.Entities.DynamicForm>
+@using OtsEval.Domain
+@{ ViewData["Title"] = "Formularios"; }
+<h1>Formularios y campos dinámicos</h1>
+<p class="muted">Permite incorporar criterios, indicadores y rúbricas sin rediseñar la solución.</p>
+@foreach (var f in Model)
+{
+    <div class="card">
+        <h3>@f.Code — @f.Name</h3>
+        <table>
+            <tr><th>Clave</th><th>Etiqueta</th><th>Tipo</th></tr>
+            @foreach (var field in f.Fields.OrderBy(x => x.SortOrder))
+            {
+                <tr><td>@field.Key</td><td>@field.Label</td><td>@field.DataType</td></tr>
+            }
+        </table>
+        <form method="post" asp-action="AddField" class="stack" style="margin-top:0.8rem">
+            <input type="hidden" name="formId" value="@f.Id" />
+            <label>Clave</label><input name="key" required />
+            <label>Etiqueta</label><input name="label" required />
+            <label>Tipo</label>
+            <select name="dataType">
+                @foreach (FieldDataType t in Enum.GetValues<FieldDataType>())
+                {
+                    <option value="@t">@t</option>
+                }
+            </select>
+            <button class="btn" type="submit">Agregar campo</button>
+        </form>
+    </div>
+}

@@ -1,0 +1,51 @@
+﻿GLOSARIO DE ACRÓNIMOS Y TÉRMINOS,,
+"Versión consolidada de trabajo: no equivale a aprobación contractual, capacidad confirmada ni software implementado.",,
+Sigla / término,Significado,Uso / precaución
+AESE,Nombre del aplicativo AESE Operación SE,Aplicativo del proyecto; expansión oficial del nombre por confirmar con ICE.
+ICE,Instituto Costarricense de Electricidad,Institución destinataria.
+DOCSE,Dependencia de operación del sistema eléctrico del ICE,Denominación oficial completa por confirmar; se conserva la sigla documental.
+DNC,Detección de necesidades de capacitación,Comparación de desempeño y estándar para orientar entrenamiento.
+E1 / E2 / E3,Entregables 1 / 2 / 3,E1 estrategia/documentos; E2 aplicativo; E3 capacitación presencial de instructores.
+OTS,Operator Training Simulator,"Simulador de entrenamiento de operadores; AESE gestiona entrenamiento/evaluación, no se presume controlar el simulador."
+DTS,Dispatcher Training Simulator,Simulador de entrenamiento de despachadores; integración específica por validar.
+SCADA,Supervisory Control and Data Acquisition,"Supervisión, control y adquisición de datos; no se presume conexión automática."
+EMS,Energy Management System,Sistema de gestión de energía en contexto de centros de control.
+SCORM,Sharable Content Object Reference Model,Estándar de empaquetado y comunicación de aprendizaje; versión/runtime por validar.
+LMS,Learning Management System,Sistema de gestión del aprendizaje.
+BI / Power BI,Business Intelligence / producto Microsoft Power BI,"Análisis y reportes; licencias, workspace, dataset y refresco se definen aparte de IIS."
+IIS,Internet Information Services,Servidor web Microsoft donde se prevé alojar el aplicativo.
+.NET / C#,Plataforma .NET / lenguaje C#,Tecnologías del aplicativo objetivo; no equivalen a la maqueta React.
+SQL / SQL Server,Structured Query Language / producto Microsoft,Lenguaje y motor de base de datos respectivamente.
+VM / VPS,Virtual Machine / Virtual Private Server,Máquina virtual / servidor privado virtual; el laboratorio requiere Windows compatible.
+vCPU / RAM / SSD,CPU virtual / memoria / unidad de estado sólido,"Hipótesis de capacidad, no compra definitiva ni evidencia de rendimiento."
+GB / IOPS,Gigabyte / operaciones de entrada-salida por segundo,Almacenamiento y rendimiento de disco; dimensionar con volumen/carga.
+API / REST,Application Programming Interface / estilo REST,Intercambio entre componentes; no implica integración institucional disponible.
+AD,Active Directory,Directorio institucional para identidades; requiere acceso/autorización ICE.
+MFA,Multi-Factor Authentication,Autenticación multifactor; se exige para administradores según fuente.
+HTTPS / TLS,HTTP seguro / Transport Layer Security,Acceso web cifrado y protocolo de seguridad.
+DNS / VPN / RDP,Domain Name System / Virtual Private Network / Remote Desktop Protocol,"Resolución de nombres, red privada y administración remota; no exponer RDP públicamente."
+RPO / RTO,Recovery Point Objective / Recovery Time Objective,Pérdida de datos tolerable / tiempo objetivo de recuperación; aprobar valores y probar.
+SLA,Service Level Agreement,Acuerdo de nivel de servicio; laboratorio no acredita disponibilidad productiva.
+RLS,Row-Level Security,"Restricción de datos por filas/rol, por ejemplo en Power BI."
+PBIX / gateway / workspace,Archivo Power BI / puerta de enlace / espacio de trabajo,Artefacto y componentes técnicos BI; aplicabilidad sujeta a arquitectura.
+PO / PM / SM,Product Owner / Project Manager / Scrum Master,"Roles de producto, coordinación y facilitación; personas/autoridad por confirmar."
+QA / UAT,Quality Assurance / User Acceptance Testing,Aseguramiento de calidad / aceptación por usuarios con evidencia.
+SP / ROM / FTE,Story Points / Rough Order of Magnitude / Full-Time Equivalent,Puntos relativos / estimación preliminar / dedicación equivalente. No convertir SP a costo/FTE automáticamente.
+DoR / DoD,Definition of Ready / Definition of Done,Condiciones para iniciar / completar una historia.
+RACI,"Responsible, Accountable, Consulted, Informed","Matriz de responsabilidad, autoridad, consulta e información."
+ADR,Architecture Decision Record,Registro de decisión técnica con alternativas y justificación.
+UI / UX / CRUD,User Interface / User Experience / Create Read Update Delete,Interfaz / experiencia / operaciones de mantenimiento de datos.
+SAT / ADDIE,Systematic Approach to Training / Analyze Design Develop Implement Evaluate,"Enfoques de análisis y diseño de formación, sujetos a metodología validada."
+CRM,Crew Resource Management,"En este contexto, gestión de recursos del equipo y factores humanos; no ventas."
+SIG / GECO,Sistema Integrado de Gestión / sigla de anexos de capacitación,Confirmar expansión institucional de GECO; conservar referencias oficiales 5.1–5.3.
+KPI / KPI final,Key Performance Indicator,Indicador clave; un reporte técnico de julio no acredita KPI finales.
+S01…S28 / M9 / M12 / M14,Sprints y meses de referencia,"28 iteraciones vigentes; meses desde notificación provisional, sujetos a acta oficial."
+APP / STR / CUR / GOV / AN / ARQ / UX / OPS / QA / BL,Prefijos de historias de la línea base,"Identificadores del plan, no numerales del cartel."
+AMP / DET / MAP,Ampliación / detalle o subhistoria / mapa funcional,AMP mantiene ROM previo; DET no suma SP padre; MAP evita duplicar funcionalidades.
+JUL / LAB / L-T / L-P / C-L / PREP / GNT / CIE,Prefijos de control del plan,Julio / laboratorio / tareas lab / pruebas lab / costos lab / preparación / Gantt / cierre. No son aprobaciones.
+Gate / smoke test / rollback,Punto de decisión / prueba básica / reversión,Paso condicionado a evidencia; comprobación esencial; retorno controlado a versión previa.
+Build / runtime / preproducción,Paquete compilado / entorno de ejecución / entorno previo a producción,Un build identificado y probado es distinto de una pantalla conceptual.
+CSV,Valores separados por comas,Plantilla/columnas/codificación/límites deben acordarse para cargas reales.
+JSON,JavaScript Object Notation: formato estructurado de intercambio,Respaldo sintético del prototipo; no reemplaza respaldo SQL/archivos ni paquete .mbz.
+MBZ / .mbz,Archivo de respaldo de cursos utilizado por Moodle,Compatibilidad no incluida automáticamente; requiere decisión y pruebas.
+Cohorte,Conjunto institucional de usuarios,"No equivale a rol; puede servir para asignar formación, no para eludir permisos."

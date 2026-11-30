@@ -1,0 +1,28 @@
+﻿Hito,Fecha,Base / estado,Implicación
+Inicio provisional,2026-10-30T00:00:00,Fuente previa; notificación no verificada,Confirmar fecha oficial; cualquier cambio obliga a recalcular.
+Fin Sprint 1,2026-11-12T00:00:00,14 días calendario,Cadencia quincenal conservada hasta S28.
+A-00 — alcance/recursos,2026-11-26T00:00:00,Gate propuesto,Formalización de extras y recursos aún pendientes.
+A-01 — arquitectura SCORM/plugins,2026-12-24T00:00:00,Gate propuesto,ADR/estándar antes de implementación.
+Validar escalas DNC / OTS y delta de alcance,2026-12-24T00:00:00,Gate propuesto; sin ejecución,PO/experto aprueban reglas; no confundir escalas de la maqueta.
+Reglas motor de evaluaciones,2027-01-07T00:00:00,Gate propuesto,"Tipos, intentos y scoring acordados."
+Refinar programa anual y esfuerzo incremental,2027-01-07T00:00:00,Gate propuesto; sin ejecución,"Aprobar ciclo, metas, roles, fórmulas y límites antes de construcción."
+ADM-G01 — Conciliar alcance de administración,2027-01-07T00:00:00,Gate adicional propuesto; no ejecutado,"PO + DOCSE + TI validan qué ya está cubierto, delta, prioridades, estimación/costo/capacidad y política de privacidad. No comprometer ventanas sin esta decisión."
+ADM-G02 — Aprobar modelo y controles,2027-01-21T00:00:00,Gate adicional propuesto; no ejecutado,"Roles/contextos, AD, escalas separadas, identidad, retención y formatos admitidos; no asumir equivalencia Moodle/.mbz ni scripts/plugins arbitrarios."
+Infraestructura julio habilitada,2027-06-10T00:00:00,Prerrequisito propuesto: 10-jun-2027,Servidor/red/TLS/cuentas/tenant y licencias de prueba listos para ensayos.
+GATE JUL-A — paquete listo para TI,2027-06-24T00:00:00,"24-jun-2027, fin S17","Build IIS/SQL, scripts/datos, BI técnico, pruebas y runbook listos."
+HITO JUL-B — preproducción recibida,2027-07-02T00:00:00,02-jul-2027; selección del usuario,Paquete instalable/configurable recibido con evidencia; no producto completo ni aceptación final E2.
+Entrega E3 — referencia contractual M9,2027-07-30T00:00:00,9 meses desde inicio provisional,Curso S18 y aceptación S19 conservados; soporte TI de julio independiente.
+A-02 — integración extras,2027-08-19T00:00:00,Gate propuesto,BI final independiente del hito técnico de julio; validación funcional final S22.
+QA ampliado,2027-09-16T00:00:00,Gate propuesto,Regresión/seguridad antes de UAT.
+ADM-G03 — Aceptar pruebas integradas de administración,2027-09-16T00:00:00,Gate adicional propuesto; no ejecutado,"Casos por historia, integridad del histórico, autorizaciones negativas, importaciones/restauración y privacidad; evidencias revisadas con usuarios."
+UAT ampliaciones,2027-09-30T00:00:00,Gate propuesto,Condiciones de aceptación registradas; release final alineado S27.
+Validación integral DNC / programa / OTS,2027-09-30T00:00:00,Gate propuesto; sin ejecución,"QA/UAT con evidencia, datos y permisos; corregir antes de go/no-go."
+ADM-G04 — Resolver capacidad residual y pase a cierre,2027-09-30T00:00:00,Gate adicional propuesto; no ejecutado,Sin sustituir requisitos existentes: cerrar brechas o formalizar capacidad/alcance/fechas con autoridad. Meta 30-nov no implica disponibilidad garantizada.
+G25 — preparación cierre,2027-10-14T00:00:00,14-oct-2027,Tareas antes S27 pasan a S25 sin reducción.
+G26 — go/no-go productivo,2027-10-28T00:00:00,28-oct-2027,Tareas antes S28 pasan a S26; documentación/recursos y cambio listos.
+Presupuesto supuesto M12,2027-10-30T00:00:00,"Premisa original, no autorización de gasto",Cubrir 31 días hasta objetivo 30-nov; costo/contrato por confirmar.
+G27 — entrega operativa y código,2027-11-11T00:00:00,11-nov-2027,Tareas antes S29 pasan a S27; expediente para revisión.
+G28 — observaciones resueltas,2027-11-25T00:00:00,25-nov-2027,Tareas antes S30 pasan a S28; recepción y firmas preparadas.
+Inicio ventana administrativa,2027-11-26T00:00:00,5 días calendario hasta 30-nov,Solo firmas/contingencia administrativa; no desarrollo nuevo.
+CIERRE MÁXIMO OBJETIVO,2027-11-30T00:00:00,Cambio solicitado por usuario,Cierre/aceptación planificados no después del 30-nov-2027; viabilidad pendiente de capacidad y autoridad.
+M14 contractual — SOLO REFERENCIA,2027-12-30T00:00:00,14 meses de las condiciones originales; no modificado por esta hoja,Distinguir objetivo adelantado de modificación formal. No usar diciembre como reserva tácita.

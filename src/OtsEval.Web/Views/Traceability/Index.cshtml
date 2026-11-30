@@ -1,0 +1,26 @@
+@using OtsEval.Domain.Entities
+@{
+    ViewData["Title"] = "Trazabilidad";
+    var participants = ViewBag.Participants as IEnumerable<dynamic> ?? Enumerable.Empty<dynamic>();
+    var userId = ViewBag.UserId as string;
+    var competencies = ViewBag.Competencies as List<Competency> ?? new();
+    var sessions = ViewBag.Sessions as List<TrainingSession> ?? new();
+    var evals = ViewBag.Evaluations as List<PerformanceEvaluation> ?? new();
+    var certs = ViewBag.Certifications as List<CertificationRecord> ?? new();
+}
+<h1 class="page-title">Trazabilidad competencia → entrenamiento → evaluación → certificación</h1>
+<form method="get" class="stack card" style="max-width:480px">
+    <label>Participante</label>
+    <select name="userId" onchange="this.form.submit()">
+        @foreach (var p in participants)
+        {
+            <option value="@p.UserId" selected="@(p.UserId == userId)">@p.DisplayName</option>
+        }
+    </select>
+</form>
+<div class="trace">
+    <div class="node"><strong>Competencias</strong><ul>@foreach (var c in competencies) { <li>@c.Code — @c.Name</li> }</ul></div>
+    <div class="node"><strong>Entrenamiento recibido</strong><ul>@foreach (var s in sessions) { <li><a href="/Sessions/Details/@s.Id">@s.Code</a> @s.Title (@s.Exercise?.Name)</li> }</ul></div>
+    <div class="node"><strong>Evaluaciones y resultados</strong><ul>@foreach (var e in evals) { <li>@e.EvaluatedAt.LocalDateTime.ToString("g"): @e.Summary — @string.Join(", ", e.Scores.Select(s => s.NumericValue))</li> }</ul></div>
+    <div class="node"><strong>Certificaciones</strong><ul>@foreach (var c in certs) { <li>@c.Title (@c.IssuedAt.LocalDateTime.ToString("d")) vigencia @(c.ExpiresAt?.LocalDateTime.ToString("d") ?? "s/v")</li> }</ul></div>
+</div>

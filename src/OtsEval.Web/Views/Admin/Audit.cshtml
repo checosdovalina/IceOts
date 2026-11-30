@@ -1,0 +1,17 @@
+@model IEnumerable<AuditLog>
+@{ ViewData["Title"] = "Bitácora"; }
+<h1 class="page-title">Bitácora de seguridad</h1>
+<table>
+    <tr><th>Fecha</th><th>Acción</th><th>Usuario</th><th>Entidad</th><th>Detalle</th><th>IP</th></tr>
+    @foreach (var a in Model)
+    {
+        <tr>
+            <td>@a.OccurredAt.LocalDateTime.ToString("g")</td>
+            <td>@a.Action</td>
+            <td>@a.UserName</td>
+            <td>@a.EntityType</td>
+            <td>@a.Details</td>
+            <td>@a.IpAddress</td>
+        </tr>
+    }
+</table>

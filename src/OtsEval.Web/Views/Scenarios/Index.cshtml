@@ -1,0 +1,15 @@
+@model IEnumerable<OtsEval.Domain.Entities.Scenario>
+@{ ViewData["Title"] = "Escenarios"; }
+<h1>Escenarios</h1>
+<form method="post" asp-action="Create" class="card stack">
+    <label>Código</label><input name="code" required />
+    <label>Nombre</label><input name="name" required />
+    <button class="btn" type="submit">Crear escenario</button>
+</form>
+<table>
+    <tr><th>Código</th><th>Nombre</th><th>Ejercicio</th></tr>
+    @foreach (var s in Model)
+    {
+        <tr><td>@s.Code</td><td>@s.Name</td><td>@s.Exercise?.Name</td></tr>
+    }
+</table>
