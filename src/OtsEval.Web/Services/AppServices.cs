@@ -15,14 +15,14 @@ public class AuditService
         _http = http;
     }
 
-    public async Task LogAsync(AuditAction action, string details, string? entityType = null, string? entityId = null)
+    public async Task LogAsync(AuditAction action, string details, string? entityType = null, string? entityId = null, string? userName = null)
     {
         var user = _http.HttpContext?.User;
         _db.AuditLogs.Add(new AuditLog
         {
             Action = action,
             UserId = user?.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value,
-            UserName = user?.Identity?.Name,
+            UserName = userName ?? user?.Identity?.Name,
             EntityType = entityType,
             EntityId = entityId,
             Details = details,

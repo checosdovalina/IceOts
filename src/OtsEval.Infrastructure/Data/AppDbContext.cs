@@ -11,6 +11,8 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
 
     public DbSet<RegulatorySource> RegulatorySources => Set<RegulatorySource>();
     public DbSet<Competency> Competencies => Set<Competency>();
+    public DbSet<JobPosition> JobPositions => Set<JobPosition>();
+    public DbSet<JobPositionCompetency> JobPositionCompetencies => Set<JobPositionCompetency>();
     public DbSet<RatingScale> RatingScales => Set<RatingScale>();
     public DbSet<RatingScaleLevel> RatingScaleLevels => Set<RatingScaleLevel>();
     public DbSet<EvaluationCriterion> EvaluationCriteria => Set<EvaluationCriterion>();
@@ -74,6 +76,14 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
 
         builder.Entity<Competency>()
             .HasIndex(c => c.Code)
+            .IsUnique();
+
+        builder.Entity<JobPosition>()
+            .HasIndex(p => p.Code)
+            .IsUnique();
+
+        builder.Entity<JobPositionCompetency>()
+            .HasIndex(p => new { p.JobPositionId, p.CompetencyId })
             .IsUnique();
 
         builder.Entity<EvaluationCriterion>()

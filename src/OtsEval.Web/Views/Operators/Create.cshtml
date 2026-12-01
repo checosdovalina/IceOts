@@ -21,7 +21,7 @@
     <label>Profesión</label>
     <input name="profession" required />
     <label>Títulos académicos</label>
-    <textarea name="academicTitles" rows="2"></textarea>
+    <textarea name="academicTitles" rows="2" required></textarea>
     <label>Puesto</label>
     <select name="jobRole">
         @foreach (JobRoleKind r in Enum.GetValues<JobRoleKind>())

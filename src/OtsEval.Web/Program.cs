@@ -46,6 +46,7 @@ builder.Services.AddAuthorization(options =>
 {
     options.AddPolicy("AdminOnly", p => p.RequireRole(nameof(AppRoles.Administrador)));
     options.AddPolicy("Instructors", p => p.RequireRole(nameof(AppRoles.Administrador), nameof(AppRoles.Instructor)));
+    options.AddPolicy("Personnel", p => p.RequireRole(nameof(AppRoles.Administrador), nameof(AppRoles.Instructor), nameof(AppRoles.AuditorJefatura)));
     options.AddPolicy("Audit", p => p.RequireRole(nameof(AppRoles.Administrador), nameof(AppRoles.AuditorJefatura), nameof(AppRoles.Instructor)));
     options.FallbackPolicy = new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build();
 });

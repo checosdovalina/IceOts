@@ -39,6 +39,7 @@ public class AccountController : Controller
         var user = await _users.FindByEmailAsync(email);
         if (user is null || !user.IsActive)
         {
+            await _audit.LogAsync(AuditAction.LoginFailed, "Intento de inicio de sesión rechazado.", "ApplicationUser", user?.Id, email);
             ModelState.AddModelError(string.Empty, "Credenciales inválidas.");
             return View();
         }
@@ -49,6 +50,7 @@ public class AccountController : Controller
 
         if (!result.Succeeded)
         {
+            await _audit.LogAsync(AuditAction.LoginFailed, "Intento de inicio de sesión rechazado.", "ApplicationUser", user.Id, email);
             ModelState.AddModelError(string.Empty, "Credenciales inválidas.");
             return View();
         }
@@ -98,6 +100,7 @@ public class AccountController : Controller
         var result = await _signIn.TwoFactorAuthenticatorSignInAsync(code.Replace(" ", ""), isPersistent: true, rememberClient: false);
         if (!result.Succeeded)
         {
+            await _audit.LogAsync(AuditAction.LoginFailed, "Código MFA inválido.", "ApplicationUser", null);
             ModelState.AddModelError(string.Empty, "Código MFA inválido.");
             return View();
         }

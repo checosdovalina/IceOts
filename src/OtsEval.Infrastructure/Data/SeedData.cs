@@ -34,6 +34,7 @@ public static class SeedData
 
         await SeedOperatorExpedienteAsync(db, userManager);
         await SeedLmsAsync(db, userManager);
+        await SeedJobPositionsAsync(db);
     }
 
     private static async Task SeedCatalogAndDemoSessionAsync(AppDbContext db, UserManager<ApplicationUser> userManager)
@@ -68,15 +69,15 @@ public static class SeedData
 
         var comps = new[]
         {
-            C("OP-PROC", "Procedimientos operativos", false, null),
-            C("OP-ALARM", "Gestión de alarmas", false, null),
-            C("HF-LID", "Liderazgo", true, HumanFactorType.Liderazgo),
-            C("HF-COM", "Comunicación", true, HumanFactorType.Comunicacion),
-            C("HF-SA", "Conciencia situacional", true, HumanFactorType.ConcienciaSituacional),
-            C("HF-STR", "Gestión del estrés", true, HumanFactorType.GestionDelEstres),
-            C("HF-TEAM", "Trabajo en equipo", true, HumanFactorType.TrabajoEnEquipo),
-            C("HF-DEC", "Toma de decisiones", true, HumanFactorType.TomaDeDecisiones),
-            C("HF-ERR", "Gestión del error", true, HumanFactorType.GestionDelError)
+            C("OP-PROC", "Procedimientos operativos", CompetencyKind.Operativa, false, null),
+            C("OP-ALARM", "Gestión de alarmas", CompetencyKind.Tecnica, false, null),
+            C("HF-LID", "Liderazgo", CompetencyKind.Conductual, true, HumanFactorType.Liderazgo),
+            C("HF-COM", "Comunicación", CompetencyKind.Conductual, true, HumanFactorType.Comunicacion),
+            C("HF-SA", "Conciencia situacional", CompetencyKind.Conductual, true, HumanFactorType.ConcienciaSituacional),
+            C("HF-STR", "Gestión del estrés", CompetencyKind.Conductual, true, HumanFactorType.GestionDelEstres),
+            C("HF-TEAM", "Trabajo en equipo", CompetencyKind.Conductual, true, HumanFactorType.TrabajoEnEquipo),
+            C("HF-DEC", "Toma de decisiones", CompetencyKind.Conductual, true, HumanFactorType.TomaDeDecisiones),
+            C("HF-ERR", "Gestión del error", CompetencyKind.Conductual, true, HumanFactorType.GestionDelError)
         };
         db.Competencies.AddRange(comps);
 
@@ -295,6 +296,8 @@ public static class SeedData
                 Source = GapSource.Entrenamiento,
                 IsHardSkill = false,
                 Description = "Comunicación y read-back incompletos bajo estrés en simulador.",
+                EvidenceNote = "SES-2026-0001 · observación de instructor",
+                AttentionPlan = "Repetir escenario SC-BFA-A con énfasis en CRM y cronómetro de comunicación.",
                 IdentifiedOn = DateTime.UtcNow.Date.AddDays(-10)
             });
         }
@@ -318,7 +321,9 @@ public static class SeedData
             TrainingSessionId = session?.Id,
             Hours = 8,
             TrainingAxis = "Entrenamiento sistémico",
-            Module = "Gestión de alarmas"
+            Module = "Gestión de alarmas",
+            ImpactIndicator = "Tiempo de respuesta a alarma crítica",
+            ImpactValue = "12 s (meta 10 s)"
         });
 
         profile.Impacts.Add(new TrainingImpactRecord
@@ -365,14 +370,16 @@ public static class SeedData
         {
             Area = ExperienceArea.Transmision,
             StartedOn = new DateTime(2021, 3, 1),
-            PositionTitle = "Operador de sala"
+            PositionTitle = "Operador de sala",
+            FacilityName = "Centro de control transmisión"
         });
         profile.Experiences.Add(new PositionExperience
         {
             Area = ExperienceArea.Generacion,
             StartedOn = new DateTime(2019, 1, 15),
             EndedOn = new DateTime(2021, 2, 28),
-            PositionTitle = "Operador planta"
+            PositionTitle = "Operador planta",
+            FacilityName = "Planta hidroeléctrica de ejemplo"
         });
 
         db.OperatorProfiles.Add(profile);
@@ -488,10 +495,36 @@ public static class SeedData
         await db.SaveChangesAsync();
     }
 
-    private static Competency C(string code, string name, bool hf, HumanFactorType? type) => new()
+    private static async Task SeedJobPositionsAsync(AppDbContext db)
+    {
+        if (await db.JobPositions.AnyAsync())
+            return;
+
+        var proc = await db.Competencies.FirstOrDefaultAsync(c => c.Code == "OP-PROC");
+        var alarm = await db.Competencies.FirstOrDefaultAsync(c => c.Code == "OP-ALARM");
+        var com = await db.Competencies.FirstOrDefaultAsync(c => c.Code == "HF-COM");
+        var puesto = new JobPosition
+        {
+            Code = "PTO-OP-SALA",
+            Name = "Operador de sala de control",
+            JobRole = JobRoleKind.Operador
+        };
+        if (proc is not null)
+            puesto.Competencies.Add(new JobPositionCompetency { CompetencyId = proc.Id, RequiredLevel = 3 });
+        if (alarm is not null)
+            puesto.Competencies.Add(new JobPositionCompetency { CompetencyId = alarm.Id, RequiredLevel = 3 });
+        if (com is not null)
+            puesto.Competencies.Add(new JobPositionCompetency { CompetencyId = com.Id, RequiredLevel = 3 });
+        db.JobPositions.Add(puesto);
+        await db.SaveChangesAsync();
+    }
+
+    private static Competency C(string code, string name, CompetencyKind kind, bool hf, HumanFactorType? type) => new()
     {
         Code = code,
         Name = name,
+        Kind = kind,
+        CatalogVersion = "1.0",
         IsHumanFactor = hf,
         HumanFactorType = type
     };

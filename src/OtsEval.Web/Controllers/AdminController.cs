@@ -37,6 +37,12 @@ public class AdminController : Controller
         _audit = audit;
     }
 
+    public IActionResult Index()
+    {
+        ViewData["Title"] = "Administración";
+        return View();
+    }
+
     public async Task<IActionResult> Users(string tab = "directorio", string? q = null, string? id = null)
     {
         var vm = await BuildPageAsync(tab, q, id);
@@ -166,10 +172,25 @@ public class AdminController : Controller
         return RedirectToAction(nameof(Users), new { tab = "roles", id });
     }
 
-    public async Task<IActionResult> Audit()
+    public async Task<IActionResult> Audit(string? filtro = "seguridad")
     {
-        var logs = await _db.AuditLogs.AsNoTracking().ToListAsync();
-        return View(logs.OrderByDescending(a => a.OccurredAt).Take(500).ToList());
+        var query = _db.AuditLogs.AsNoTracking().AsQueryable();
+        if (string.Equals(filtro, "seguridad", StringComparison.OrdinalIgnoreCase))
+        {
+            query = query.Where(a =>
+                a.Action == AuditAction.Login
+                || a.Action == AuditAction.Logout
+                || a.Action == AuditAction.LoginFailed
+                || a.Action == AuditAction.AccessDenied
+                || a.Action == AuditAction.FileDownload);
+        }
+
+        ViewBag.Filtro = filtro;
+        var logs = (await query.ToListAsync())
+            .OrderByDescending(a => a.OccurredAt)
+            .Take(500)
+            .ToList();
+        return View(logs);
     }
 
     private async Task<AdminUsersPageVm> BuildPageAsync(string tab, string? q, string? id)

@@ -28,11 +28,32 @@ public class Competency : AuditableEntity
     public string Code { get; set; } = string.Empty;
     public string Name { get; set; } = string.Empty;
     public string? Description { get; set; }
+    public CompetencyKind Kind { get; set; } = CompetencyKind.Tecnica;
+    public string CatalogVersion { get; set; } = "1.0";
     public bool IsHumanFactor { get; set; }
     public HumanFactorType? HumanFactorType { get; set; }
     public bool IsActive { get; set; } = true;
     public ICollection<TrainingObjective> Objectives { get; set; } = new List<TrainingObjective>();
     public ICollection<EvaluationCriterion> Criteria { get; set; } = new List<EvaluationCriterion>();
+    public ICollection<JobPositionCompetency> PositionRequirements { get; set; } = new List<JobPositionCompetency>();
+}
+
+public class JobPosition : AuditableEntity
+{
+    public string Code { get; set; } = string.Empty;
+    public string Name { get; set; } = string.Empty;
+    public JobRoleKind JobRole { get; set; } = JobRoleKind.Operador;
+    public bool IsActive { get; set; } = true;
+    public ICollection<JobPositionCompetency> Competencies { get; set; } = new List<JobPositionCompetency>();
+}
+
+public class JobPositionCompetency : AuditableEntity
+{
+    public Guid JobPositionId { get; set; }
+    public JobPosition? JobPosition { get; set; }
+    public Guid CompetencyId { get; set; }
+    public Competency? Competency { get; set; }
+    public decimal RequiredLevel { get; set; } = 3;
 }
 
 public class RatingScale : AuditableEntity

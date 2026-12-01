@@ -105,6 +105,8 @@ public class ExpedientePersistenceTests
                 ["source"] = ((int)GapSource.Entrenamiento).ToString(),
                 ["isHardSkill"] = "true",
                 ["description"] = $"Brecha histórica de prueba {i + 1}",
+                ["attentionPlan"] = "Plan de atención de prueba",
+                ["evidenceNote"] = "Evidencia de prueba",
                 ["__RequestVerificationToken"] = gapToken
             }));
             Assert.Equal(HttpStatusCode.Redirect, add.StatusCode);

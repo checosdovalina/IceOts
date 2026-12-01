@@ -1,6 +1,12 @@
+@using OtsEval.Domain.Entities
 @model IEnumerable<AuditLog>
 @{ ViewData["Title"] = "Bitácora"; }
 <h1 class="page-title">Bitácora de seguridad</h1>
+<p class="muted">HU-03 · Eventos de acceso, MFA, denegaciones y descargas. Filtro actual: @ViewBag.Filtro</p>
+<p>
+    <a class="btn secondary" href="/Admin/Audit?filtro=seguridad">Eventos de seguridad</a>
+    <a class="btn secondary" href="/Admin/Audit?filtro=todos">Todos</a>
+</p>
 <table>
     <tr><th>Fecha</th><th>Acción</th><th>Usuario</th><th>Entidad</th><th>Detalle</th><th>IP</th></tr>
     @foreach (var a in Model)

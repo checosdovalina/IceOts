@@ -1,0 +1,78 @@
+@using OtsEval.Domain.Entities
+@model IEnumerable<CourseEnrollment>
+@{
+    ViewData["Title"] = "Calificaciones";
+    var evals = ViewBag.Evaluations as List<PerformanceEvaluation> ?? new();
+    var staff = ViewBag.Staff as bool? ?? false;
+}
+<p class="page-kicker">Formación / aprovechamiento</p>
+<h1 class="page-title">Calificaciones</h1>
+<p class="muted">Aprovechamiento de cursos virtuales y puntajes de evaluación OTS@(staff ? " (vista de instructores y jefatura)." : " de su usuario.")</p>
+
+<div class="card" style="margin-bottom:1.2rem">
+    <h3>Cursos virtuales</h3>
+    <table>
+        <tr>
+            @if (staff) { <th>Usuario</th> }
+            <th>Curso</th>
+            <th>Progreso</th>
+            <th>Cuestionario</th>
+            <th>Estado</th>
+        </tr>
+        @foreach (var e in Model)
+        {
+            <tr>
+                @if (staff) { <td>@e.UserId</td> }
+                <td><a href="/Courses/Details/@e.VirtualCourseId">@e.Course?.Code</a> @e.Course?.Title</td>
+                <td>
+                    <div class="progress"><span style="width:@e.ProgressPercent.ToString("0")%"></span></div>
+                    <span class="muted">@e.ProgressPercent.ToString("0.#")%</span>
+                </td>
+                <td>@(e.QuizScore is null ? "—" : $"{e.QuizScore:0.#}%")</td>
+                <td>
+                    @if (e.CompletedAt is not null)
+                    {
+                        <span class="badge ok">Aprobado</span>
+                    }
+                    else
+                    {
+                        <span class="badge">En curso</span>
+                    }
+                </td>
+            </tr>
+        }
+        @if (!Model.Any())
+        {
+            <tr><td colspan="@(staff ? 5 : 4)">Sin inscripciones.</td></tr>
+        }
+    </table>
+</div>
+
+<div class="card">
+    <h3>Evaluación OTS</h3>
+    <table>
+        <tr>
+            <th>Participante</th>
+            <th>Evaluador</th>
+            <th>Fecha</th>
+            <th>Puntaje</th>
+            <th>Resumen</th>
+        </tr>
+        @foreach (var ev in evals)
+        {
+            var scored = ev.Scores.Where(s => s.NumericValue.HasValue).Select(s => s.NumericValue!.Value).ToList();
+            var avg = scored.Count == 0 ? (decimal?)null : scored.Average();
+            <tr>
+                <td>@ev.ParticipantName</td>
+                <td>@ev.EvaluatorName</td>
+                <td>@ev.EvaluatedAt.LocalDateTime.ToString("g")</td>
+                <td>@(avg is null ? "—" : avg.Value.ToString("0.##"))</td>
+                <td>@ev.Summary</td>
+            </tr>
+        }
+        @if (evals.Count == 0)
+        {
+            <tr><td colspan="5">Sin evaluaciones registradas.</td></tr>
+        }
+    </table>
+</div>

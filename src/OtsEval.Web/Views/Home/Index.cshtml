@@ -1,25 +1,25 @@
 @using OtsEval.Domain.Entities
 @{
-    ViewData["Title"] = "Tablero";
+    ViewData["Title"] = "Inicio";
     var recent = ViewBag.RecentSessions as List<TrainingSession> ?? new();
     var comps = ViewBag.Competencies as List<Competency> ?? new();
 }
-<p class="page-kicker">Centro de entrenamiento DOCSE</p>
+<p class="page-kicker">Centro de operación · entrenamiento</p>
 <h1 class="page-title">Tablero de control</h1>
-<p class="muted" style="margin:-0.6rem 0 1.2rem">Estado operativo de competencias, sesiones OTS y expedientes.</p>
+<p class="muted">Vista de competencias, sesiones OTS y expedientes · datos del entorno local.</p>
 <div class="ops-strip">
-    <span><span class="pulse"></span> Telemetría de entrenamiento activa</span>
-    <span>Ambiente · Desarrollo</span>
-    <span>Contrato · Sitio AESE_Operación SE</span>
+    <span><span class="pulse"></span> Entorno de desarrollo. Los tableros institucionales (Power BI) se embeberán cuando el ICE habilite el workspace.</span>
 </div>
 <div class="cards">
-    <div class="card kpi-card"><div class="muted">Sesiones</div><div class="kpi">@ViewBag.SessionCount</div></div>
-    <div class="card kpi-card"><div class="muted">Completadas</div><div class="kpi">@ViewBag.Completed</div></div>
-    <div class="card kpi-card"><div class="muted">Evaluaciones</div><div class="kpi">@ViewBag.EvalCount</div></div>
-    <div class="card kpi-card"><div class="muted">Promedio</div><div class="kpi">@ViewBag.AvgScore</div></div>
-    <div class="card kpi-card"><div class="muted">Competente ≥3</div><div class="kpi">@ViewBag.CompetentPct%</div></div>
     <div class="card kpi-card"><div class="muted">Expedientes</div><div class="kpi">@ViewBag.OperatorCount</div></div>
     <div class="card kpi-card"><div class="muted">Brechas</div><div class="kpi">@ViewBag.OpenGaps</div></div>
+    <div class="card kpi-card"><div class="muted">Sesiones OTS</div><div class="kpi">@ViewBag.SessionCount</div></div>
+    <div class="card kpi-card"><div class="muted">Evaluaciones</div><div class="kpi">@ViewBag.EvalCount</div></div>
+</div>
+<div class="cards">
+    <div class="card kpi-card"><div class="muted">Completadas</div><div class="kpi">@ViewBag.Completed</div></div>
+    <div class="card kpi-card"><div class="muted">Promedio</div><div class="kpi">@ViewBag.AvgScore</div></div>
+    <div class="card kpi-card"><div class="muted">Competente ≥3</div><div class="kpi">@ViewBag.CompetentPct%</div></div>
     <div class="card kpi-card"><div class="muted">Horas capacitación</div><div class="kpi">@ViewBag.TrainingHours</div></div>
     <div class="card kpi-card"><div class="muted">Cursos LMS</div><div class="kpi">@ViewBag.CourseCount</div></div>
     <div class="card kpi-card"><div class="muted">Inscripciones</div><div class="kpi">@ViewBag.LmsEnrollments</div></div>
@@ -49,6 +49,5 @@
             }
         </ul>
         <p><a class="btn" href="/Operators">Abrir expedientes</a> <a class="btn secondary" href="/Courses">Cursos LMS</a> <a class="btn secondary" href="/Sessions">Ir a sesiones OTS</a></p>
-        <p class="muted">Los tableros Power BI se embeberán cuando el ICE habilite el workspace.</p>
     </div>
 </div>

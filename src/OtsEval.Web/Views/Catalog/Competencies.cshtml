@@ -1,10 +1,95 @@
-@model IEnumerable<OtsEval.Domain.Entities.Competency>
-@{ ViewData["Title"] = "Competencias"; }
-<h1>Competencias</h1>
+@using OtsEval.Domain
+@using OtsEval.Domain.Entities
+@model IEnumerable<Competency>
+@{
+    ViewData["Title"] = "Competencias";
+    var positions = ViewBag.Positions as List<JobPosition> ?? new();
+}
+<h1 class="page-title">Catálogo de competencias</h1>
+<p class="muted">HU-06 · Tipos técnica, operativa y conductual, versionado y relación puesto–competencia–nivel.</p>
+
+<div class="card table-wrap">
 <table>
-    <tr><th>Código</th><th>Nombre</th><th>Tipo</th></tr>
+    <tr><th>Código</th><th>Nombre</th><th>Tipo</th><th>Versión</th><th>Conductual</th></tr>
     @foreach (var c in Model)
     {
-        <tr><td>@c.Code</td><td>@c.Name</td><td>@(c.IsHumanFactor ? c.HumanFactorType?.ToString() : "Técnica")</td></tr>
+        <tr>
+            <td>@c.Code</td>
+            <td>@c.Name</td>
+            <td>@c.Kind</td>
+            <td>@c.CatalogVersion</td>
+            <td>@(c.IsHumanFactor ? c.HumanFactorType?.ToString() : "—")</td>
+        </tr>
     }
 </table>
+</div>
+
+<div class="grid-2">
+    <form method="post" asp-action="CreateCompetency" class="card stack">
+        <h3>Nueva competencia</h3>
+        @Html.AntiForgeryToken()
+        <input name="code" placeholder="Código" required />
+        <input name="name" placeholder="Nombre" required />
+        <select name="kind">
+            @foreach (CompetencyKind k in Enum.GetValues<CompetencyKind>())
+            {
+                <option value="@((int)k)">@k</option>
+            }
+        </select>
+        <input name="catalogVersion" value="1.0" placeholder="Versión de catálogo" />
+        <label><input type="checkbox" name="isHumanFactor" value="true" /> Factor humano</label>
+        <select name="humanFactorType">
+            <option value="">—</option>
+            @foreach (HumanFactorType t in Enum.GetValues<HumanFactorType>())
+            {
+                <option value="@((int)t)">@t</option>
+            }
+        </select>
+        <button class="btn" type="submit">Publicar competencia</button>
+    </form>
+    <form method="post" asp-action="CreateJobPosition" class="card stack">
+        <h3>Puesto ocupacional</h3>
+        @Html.AntiForgeryToken()
+        <input name="code" placeholder="Código de puesto" required />
+        <input name="name" placeholder="Nombre del puesto" required />
+        <select name="jobRole">
+            @foreach (JobRoleKind r in Enum.GetValues<JobRoleKind>())
+            {
+                <option value="@((int)r)">@r</option>
+            }
+        </select>
+        <button class="btn" type="submit">Crear puesto</button>
+    </form>
+</div>
+
+<div class="card">
+    <h3>Relación puesto–competencia–nivel</h3>
+    @foreach (var p in positions)
+    {
+        <p><strong>@p.Code @p.Name</strong> (@p.JobRole)</p>
+        <table>
+            <tr><th>Competencia</th><th>Nivel requerido</th></tr>
+            @foreach (var req in p.Competencies)
+            {
+                <tr><td>@req.Competency?.Code @req.Competency?.Name</td><td>@req.RequiredLevel</td></tr>
+            }
+        </table>
+    }
+    <form method="post" asp-action="MapPositionCompetency" class="stack" style="margin-top:1rem">
+        @Html.AntiForgeryToken()
+        <select name="jobPositionId">
+            @foreach (var p in positions)
+            {
+                <option value="@p.Id">@p.Code @p.Name</option>
+            }
+        </select>
+        <select name="competencyId">
+            @foreach (var c in Model)
+            {
+                <option value="@c.Id">@c.Code @c.Name</option>
+            }
+        </select>
+        <input name="requiredLevel" type="number" step="0.1" value="3" />
+        <button class="btn" type="submit">Asociar nivel al puesto</button>
+    </form>
+</div>

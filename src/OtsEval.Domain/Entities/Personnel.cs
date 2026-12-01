@@ -41,6 +41,8 @@ public class CompetencyGap : AuditableEntity
     public GapSource Source { get; set; }
     public bool IsHardSkill { get; set; } = true;
     public string Description { get; set; } = string.Empty;
+    public string? EvidenceNote { get; set; }
+    public string? AttentionPlan { get; set; }
     public DateTime IdentifiedOn { get; set; } = DateTime.UtcNow.Date;
     public DateTime? ClosedOn { get; set; }
 }
@@ -70,6 +72,8 @@ public class OtsSimulationRecord : AuditableEntity
     public decimal Hours { get; set; }
     public string TrainingAxis { get; set; } = string.Empty;
     public string Module { get; set; } = string.Empty;
+    public string? ImpactIndicator { get; set; }
+    public string? ImpactValue { get; set; }
 }
 
 public class TrainingImpactRecord : AuditableEntity
@@ -130,6 +134,7 @@ public class PositionExperience : AuditableEntity
     public DateTime StartedOn { get; set; }
     public DateTime? EndedOn { get; set; }
     public string? PositionTitle { get; set; }
+    public string? FacilityName { get; set; }
 
     public decimal Months
     {

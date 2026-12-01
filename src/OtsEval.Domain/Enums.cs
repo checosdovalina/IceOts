@@ -59,7 +59,15 @@ public enum AuditAction
     FileDownload = 3,
     ContentChange = 4,
     EvaluationRecorded = 5,
-    AccessDenied = 6
+    AccessDenied = 6,
+    LoginFailed = 7
+}
+
+public enum CompetencyKind
+{
+    Tecnica = 1,
+    Operativa = 2,
+    Conductual = 3
 }
 
 public enum RegulatoryKind

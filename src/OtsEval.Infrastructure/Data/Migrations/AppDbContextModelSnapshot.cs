@@ -287,6 +287,10 @@ namespace OtsEval.Infrastructure.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("CatalogVersion")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Code")
                         .IsRequired()
                         .HasColumnType("TEXT");
@@ -310,6 +314,9 @@ namespace OtsEval.Infrastructure.Data.Migrations
                         .HasColumnType("INTEGER");
 
                     b.Property<bool>("IsHumanFactor")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Kind")
                         .HasColumnType("INTEGER");
 
                     b.Property<DateTimeOffset?>("ModifiedAt")
@@ -336,6 +343,9 @@ namespace OtsEval.Infrastructure.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("AttentionPlan")
+                        .HasColumnType("TEXT");
+
                     b.Property<DateTime?>("ClosedOn")
                         .HasColumnType("TEXT");
 
@@ -350,6 +360,9 @@ namespace OtsEval.Infrastructure.Data.Migrations
 
                     b.Property<string>("Description")
                         .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("EvidenceNote")
                         .HasColumnType("TEXT");
 
                     b.Property<DateTime>("IdentifiedOn")
@@ -1212,6 +1225,89 @@ namespace OtsEval.Infrastructure.Data.Migrations
                     b.ToTable("JobCompetencyAssignments");
                 });
 
+            modelBuilder.Entity("OtsEval.Domain.Entities.JobPosition", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("JobRole")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTimeOffset?>("ModifiedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.ToTable("JobPositions");
+                });
+
+            modelBuilder.Entity("OtsEval.Domain.Entities.JobPositionCompetency", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("CompetencyId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<Guid>("JobPositionId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTimeOffset?>("ModifiedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("RequiredLevel")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CompetencyId");
+
+                    b.HasIndex("JobPositionId", "CompetencyId")
+                        .IsUnique();
+
+                    b.ToTable("JobPositionCompetencies");
+                });
+
             modelBuilder.Entity("OtsEval.Domain.Entities.LessonProgress", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1559,6 +1655,12 @@ namespace OtsEval.Infrastructure.Data.Migrations
                     b.Property<decimal>("Hours")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("ImpactIndicator")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ImpactValue")
+                        .HasColumnType("TEXT");
+
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("INTEGER");
 
@@ -1660,6 +1762,9 @@ namespace OtsEval.Infrastructure.Data.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<DateTime?>("EndedOn")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("FacilityName")
                         .HasColumnType("TEXT");
 
                     b.Property<bool>("IsDeleted")
@@ -2515,15 +2620,15 @@ namespace OtsEval.Infrastructure.Data.Migrations
                     b.Property<string>("PhoneNumber")
                         .HasColumnType("TEXT");
 
+                    b.Property<bool>("PhoneNumberConfirmed")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("Preferences")
                         .IsRequired()
                         .HasColumnType("TEXT");
 
                     b.Property<string>("ProfileNotes")
                         .HasColumnType("TEXT");
-
-                    b.Property<bool>("PhoneNumberConfirmed")
-                        .HasColumnType("INTEGER");
 
                     b.Property<string>("SecurityStamp")
                         .HasColumnType("TEXT");
@@ -2894,6 +2999,25 @@ namespace OtsEval.Infrastructure.Data.Migrations
                     b.Navigation("OperatorProfile");
                 });
 
+            modelBuilder.Entity("OtsEval.Domain.Entities.JobPositionCompetency", b =>
+                {
+                    b.HasOne("OtsEval.Domain.Entities.Competency", "Competency")
+                        .WithMany("PositionRequirements")
+                        .HasForeignKey("CompetencyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("OtsEval.Domain.Entities.JobPosition", "JobPosition")
+                        .WithMany("Competencies")
+                        .HasForeignKey("JobPositionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Competency");
+
+                    b.Navigation("JobPosition");
+                });
+
             modelBuilder.Entity("OtsEval.Domain.Entities.LessonProgress", b =>
                 {
                     b.HasOne("OtsEval.Domain.Entities.CourseLesson", "Lesson")
@@ -3175,6 +3299,8 @@ namespace OtsEval.Infrastructure.Data.Migrations
                     b.Navigation("Criteria");
 
                     b.Navigation("Objectives");
+
+                    b.Navigation("PositionRequirements");
                 });
 
             modelBuilder.Entity("OtsEval.Domain.Entities.CourseEnrollment", b =>
@@ -3209,6 +3335,11 @@ namespace OtsEval.Infrastructure.Data.Migrations
                     b.Navigation("Objectives");
 
                     b.Navigation("Sequences");
+                });
+
+            modelBuilder.Entity("OtsEval.Domain.Entities.JobPosition", b =>
+                {
+                    b.Navigation("Competencies");
                 });
 
             modelBuilder.Entity("OtsEval.Domain.Entities.OperatorProfile", b =>

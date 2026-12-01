@@ -62,14 +62,66 @@ public class CriteriaController : Controller
     }
 }
 
-[Authorize(Policy = "Instructors")]
+[Authorize(Policy = "Personnel")]
 public class CatalogController : Controller
 {
     private readonly AppDbContext _db;
     public CatalogController(AppDbContext db) => _db = db;
 
-    public async Task<IActionResult> Competencies() =>
-        View(await _db.Competencies.OrderBy(c => c.Code).ToListAsync());
+    public async Task<IActionResult> Competencies()
+    {
+        ViewBag.Positions = await _db.JobPositions
+            .Include(p => p.Competencies).ThenInclude(c => c.Competency)
+            .OrderBy(p => p.Code)
+            .ToListAsync();
+        return View(await _db.Competencies.OrderBy(c => c.Code).ToListAsync());
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> CreateCompetency(string code, string name, CompetencyKind kind, string catalogVersion, bool isHumanFactor, HumanFactorType? humanFactorType)
+    {
+        if (string.IsNullOrWhiteSpace(code) || string.IsNullOrWhiteSpace(name))
+            return RedirectToAction(nameof(Competencies));
+
+        _db.Competencies.Add(new Competency
+        {
+            Code = code.Trim(),
+            Name = name.Trim(),
+            Kind = kind,
+            CatalogVersion = string.IsNullOrWhiteSpace(catalogVersion) ? "1.0" : catalogVersion.Trim(),
+            IsHumanFactor = isHumanFactor || kind == CompetencyKind.Conductual,
+            HumanFactorType = humanFactorType
+        });
+        await _db.SaveChangesAsync();
+        return RedirectToAction(nameof(Competencies));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> CreateJobPosition(string code, string name, JobRoleKind jobRole)
+    {
+        _db.JobPositions.Add(new JobPosition { Code = code.Trim(), Name = name.Trim(), JobRole = jobRole });
+        await _db.SaveChangesAsync();
+        return RedirectToAction(nameof(Competencies));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> MapPositionCompetency(Guid jobPositionId, Guid competencyId, decimal requiredLevel)
+    {
+        if (!await _db.JobPositionCompetencies.AnyAsync(x => x.JobPositionId == jobPositionId && x.CompetencyId == competencyId))
+        {
+            _db.JobPositionCompetencies.Add(new JobPositionCompetency
+            {
+                JobPositionId = jobPositionId,
+                CompetencyId = competencyId,
+                RequiredLevel = requiredLevel
+            });
+            await _db.SaveChangesAsync();
+        }
+        return RedirectToAction(nameof(Competencies));
+    }
 
     public async Task<IActionResult> Objectives() =>
         View(await _db.TrainingObjectives.Include(o => o.Competency).Include(o => o.Parent).OrderBy(o => o.Code).ToListAsync());

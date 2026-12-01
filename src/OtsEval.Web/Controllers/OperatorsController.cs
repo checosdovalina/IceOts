@@ -6,6 +6,7 @@ using OtsEval.Domain;
 using OtsEval.Domain.Entities;
 using OtsEval.Infrastructure.Data;
 using OtsEval.Infrastructure.Identity;
+using OtsEval.Web.Services;
 
 namespace OtsEval.Web.Controllers;
 
@@ -14,11 +15,13 @@ public class OperatorsController : Controller
 {
     private readonly AppDbContext _db;
     private readonly UserManager<ApplicationUser> _users;
+    private readonly AuditService _audit;
 
-    public OperatorsController(AppDbContext db, UserManager<ApplicationUser> users)
+    public OperatorsController(AppDbContext db, UserManager<ApplicationUser> users, AuditService audit)
     {
         _db = db;
         _users = users;
+        _audit = audit;
     }
 
     [Authorize(Policy = "Audit")]
@@ -40,12 +43,13 @@ public class OperatorsController : Controller
         if (profile is null) return NotFound();
         if (!CanView(profile)) return Forbid();
         ViewBag.Competencies = await _db.Competencies.Where(c => c.IsActive).OrderBy(c => c.Code).ToListAsync();
-        ViewBag.CanEdit = User.IsInRole(nameof(AppRoles.Administrador)) || User.IsInRole(nameof(AppRoles.Instructor));
-        ViewBag.ShowSensitive = ViewBag.CanEdit || User.IsInRole(nameof(AppRoles.AuditorJefatura));
+        ViewBag.CanEdit = IsPersonnel();
+        ViewBag.CanRegisterOperational = IsPersonnel() || profile.UserId == _users.GetUserId(User);
+        ViewBag.ShowSensitive = IsPersonnel() || profile.UserId == _users.GetUserId(User);
         return View(profile);
     }
 
-    [Authorize(Policy = "Instructors")]
+    [Authorize(Policy = "Personnel")]
     [HttpGet]
     public async Task<IActionResult> Create()
     {
@@ -53,7 +57,7 @@ public class OperatorsController : Controller
         return View();
     }
 
-    [Authorize(Policy = "Instructors")]
+    [Authorize(Policy = "Personnel")]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(string userId, string profession, string academicTitles, JobRoleKind jobRole, DateTime? hireDate, string? employeeNumber)
@@ -64,9 +68,9 @@ public class OperatorsController : Controller
             return View();
         }
 
-        if (string.IsNullOrWhiteSpace(userId) || string.IsNullOrWhiteSpace(profession))
+        if (string.IsNullOrWhiteSpace(userId) || string.IsNullOrWhiteSpace(profession) || string.IsNullOrWhiteSpace(academicTitles))
         {
-            ModelState.AddModelError(string.Empty, "El operador y la profesión son obligatorios.");
+            ModelState.AddModelError(string.Empty, "El operador, la profesión y los títulos académicos son obligatorios.");
             return await Redisplay();
         }
 
@@ -90,10 +94,11 @@ public class OperatorsController : Controller
         };
         _db.OperatorProfiles.Add(profile);
         await _db.SaveChangesAsync();
+        await _audit.LogAsync(AuditAction.ContentChange, $"Alta de expediente {profile.FullName}.", "OperatorProfile", profile.Id.ToString());
         return RedirectToAction(nameof(Details), new { id = profile.Id });
     }
 
-    [Authorize(Policy = "Instructors")]
+    [Authorize(Policy = "Personnel")]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> AddCompetency(Guid id, Guid competencyId, decimal requiredLevel, decimal? currentLevel)
@@ -109,19 +114,20 @@ public class OperatorsController : Controller
         return RedirectToAction(nameof(Details), new { id });
     }
 
-    [Authorize(Policy = "Instructors")]
+    [Authorize(Policy = "Personnel")]
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> AddGap(Guid id, Guid? competencyId, GapSource source, bool isHardSkill, string description)
+    public async Task<IActionResult> AddGap(Guid id, Guid? competencyId, GapSource source, bool isHardSkill, string description, DateTime? identifiedOn, string? evidenceNote, string? attentionPlan)
     {
-        if (string.IsNullOrWhiteSpace(description))
+        if (string.IsNullOrWhiteSpace(description) || string.IsNullOrWhiteSpace(attentionPlan))
         {
-            ModelState.AddModelError(string.Empty, "La descripción de la brecha es obligatoria.");
+            ModelState.AddModelError(string.Empty, "La brecha requiere descripción y plan de atención.");
             var current = await Load(id);
             if (current is null) return NotFound();
             ViewBag.Competencies = await _db.Competencies.Where(c => c.IsActive).OrderBy(c => c.Code).ToListAsync();
             ViewBag.CanEdit = true;
             ViewBag.ShowSensitive = true;
+            ViewBag.CanRegisterOperational = true;
             return View(nameof(Details), current);
         }
 
@@ -132,17 +138,33 @@ public class OperatorsController : Controller
             CompetencyId = competencyId,
             Source = source,
             IsHardSkill = isHardSkill,
-            Description = description
+            Description = description,
+            EvidenceNote = evidenceNote,
+            AttentionPlan = attentionPlan,
+            IdentifiedOn = identifiedOn ?? DateTime.UtcNow.Date
         });
         await _db.SaveChangesAsync();
+        await _audit.LogAsync(AuditAction.ContentChange, "Brecha de competencia registrada.", "CompetencyGap", id.ToString());
         return RedirectToAction(nameof(Details), new { id });
     }
 
-    [Authorize(Policy = "Instructors")]
+    [Authorize(Policy = "Personnel")]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> AddTraining(Guid id, string title, decimal hours, TrainingModality modality, TrainingOrigin origin, string instructorOrCompany, string trainingAxis, string module, CertificateKind certificateKind, DateTime? issuedOn, DateTime? expiresOn)
     {
+        if (string.IsNullOrWhiteSpace(title) || hours <= 0 || string.IsNullOrWhiteSpace(trainingAxis) || string.IsNullOrWhiteSpace(module))
+        {
+            ModelState.AddModelError(string.Empty, "La capacitación requiere título, horas, eje y módulo.");
+            return await Details(id);
+        }
+
+        if (certificateKind != CertificateKind.SinCertificado && !expiresOn.HasValue)
+        {
+            ModelState.AddModelError(string.Empty, "El certificado requiere fecha de vigencia.");
+            return await Details(id);
+        }
+
         _db.TrainingRecords.Add(new TrainingRecord
         {
             OperatorProfileId = id,
@@ -158,26 +180,36 @@ public class OperatorsController : Controller
             ExpiresOn = expiresOn
         });
         await _db.SaveChangesAsync();
+        await _audit.LogAsync(AuditAction.ContentChange, $"Capacitación '{title}' registrada.", "TrainingRecord", id.ToString());
         return RedirectToAction(nameof(Details), new { id });
     }
 
-    [Authorize(Policy = "Instructors")]
+    [Authorize(Policy = "Personnel")]
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> AddSimulation(Guid id, decimal hours, string trainingAxis, string module)
+    public async Task<IActionResult> AddSimulation(Guid id, decimal hours, string trainingAxis, string module, string? impactIndicator, string? impactValue)
     {
+        if (hours <= 0 || string.IsNullOrWhiteSpace(trainingAxis) || string.IsNullOrWhiteSpace(module) || string.IsNullOrWhiteSpace(impactIndicator) || string.IsNullOrWhiteSpace(impactValue))
+        {
+            ModelState.AddModelError(string.Empty, "La simulación OTS requiere horas, eje, módulo e indicador de impacto.");
+            return await Details(id);
+        }
+
         _db.OtsSimulationRecords.Add(new OtsSimulationRecord
         {
             OperatorProfileId = id,
             Hours = hours,
             TrainingAxis = trainingAxis,
-            Module = module
+            Module = module,
+            ImpactIndicator = impactIndicator,
+            ImpactValue = impactValue
         });
         await _db.SaveChangesAsync();
+        await _audit.LogAsync(AuditAction.ContentChange, "Simulación OTS registrada.", "OtsSimulationRecord", id.ToString());
         return RedirectToAction(nameof(Details), new { id });
     }
 
-    [Authorize(Policy = "Instructors")]
+    [Authorize(Policy = "Personnel")]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> AddImpact(Guid id, string indicatorName, string value, string period, string? notes)
@@ -194,11 +226,11 @@ public class OperatorsController : Controller
         return RedirectToAction(nameof(Details), new { id });
     }
 
-    [Authorize(Policy = "Instructors")]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> AddEvent(Guid id, OperationalEventKind kind, DateTime occurredAt, string description)
     {
+        if (!await CanMutateOperationalAsync(id)) return Forbid();
         _db.OperationalEventRecords.Add(new OperationalEventRecord
         {
             OperatorProfileId = id,
@@ -207,14 +239,15 @@ public class OperatorsController : Controller
             Description = description
         });
         await _db.SaveChangesAsync();
+        await _audit.LogAsync(AuditAction.ContentChange, $"Evento operativo {kind} registrado.", "OperationalEventRecord", id.ToString());
         return RedirectToAction(nameof(Details), new { id });
     }
 
-    [Authorize(Policy = "Instructors")]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> AddError(Guid id, DateTime occurredAt, string description, string? severity)
     {
+        if (!await CanMutateOperationalAsync(id)) return Forbid();
         _db.OperationalErrorRecords.Add(new OperationalErrorRecord
         {
             OperatorProfileId = id,
@@ -224,14 +257,15 @@ public class OperatorsController : Controller
             IsSensitive = true
         });
         await _db.SaveChangesAsync();
+        await _audit.LogAsync(AuditAction.ContentChange, "Error operativo sensible registrado.", "OperationalErrorRecord", id.ToString());
         return RedirectToAction(nameof(Details), new { id });
     }
 
-    [Authorize(Policy = "Instructors")]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> AddNonCompliance(Guid id, DateTime occurredAt, string manualRequirement, string description)
     {
+        if (!await CanMutateOperationalAsync(id)) return Forbid();
         _db.ManualNonComplianceRecords.Add(new ManualNonComplianceRecord
         {
             OperatorProfileId = id,
@@ -241,10 +275,11 @@ public class OperatorsController : Controller
             IsSensitive = true
         });
         await _db.SaveChangesAsync();
+        await _audit.LogAsync(AuditAction.ContentChange, "Incumplimiento del Manual de Operación registrado.", "ManualNonComplianceRecord", id.ToString());
         return RedirectToAction(nameof(Details), new { id });
     }
 
-    [Authorize(Policy = "Instructors")]
+    [Authorize(Policy = "Personnel")]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> AddVisit(Guid id, FacilityKind facilityKind, string facilityName, DateTime visitedOn, decimal? hours, string? notes)
@@ -262,28 +297,48 @@ public class OperatorsController : Controller
         return RedirectToAction(nameof(Details), new { id });
     }
 
-    [Authorize(Policy = "Instructors")]
+    [Authorize(Policy = "Personnel")]
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> AddExperience(Guid id, ExperienceArea area, DateTime startedOn, DateTime? endedOn, string? positionTitle)
+    public async Task<IActionResult> AddExperience(Guid id, ExperienceArea area, DateTime startedOn, DateTime? endedOn, string? positionTitle, string? facilityName)
     {
+        if (string.IsNullOrWhiteSpace(positionTitle) || string.IsNullOrWhiteSpace(facilityName))
+        {
+            ModelState.AddModelError(string.Empty, "La experiencia requiere puesto e instalación.");
+            return await Details(id);
+        }
+
         _db.PositionExperiences.Add(new PositionExperience
         {
             OperatorProfileId = id,
             Area = area,
             StartedOn = startedOn,
             EndedOn = endedOn,
-            PositionTitle = positionTitle
+            PositionTitle = positionTitle,
+            FacilityName = facilityName
         });
         await _db.SaveChangesAsync();
+        await _audit.LogAsync(AuditAction.ContentChange, "Experiencia de puesto registrada.", "PositionExperience", id.ToString());
         return RedirectToAction(nameof(Details), new { id });
     }
 
+    private bool IsPersonnel() =>
+        User.IsInRole(nameof(AppRoles.Administrador))
+        || User.IsInRole(nameof(AppRoles.Instructor))
+        || User.IsInRole(nameof(AppRoles.AuditorJefatura));
+
     private bool CanView(OperatorProfile profile)
     {
-        if (User.IsInRole(nameof(AppRoles.Administrador)) || User.IsInRole(nameof(AppRoles.Instructor)) || User.IsInRole(nameof(AppRoles.AuditorJefatura)))
+        if (IsPersonnel())
             return true;
         return profile.UserId == _users.GetUserId(User);
+    }
+
+    private async Task<bool> CanMutateOperationalAsync(Guid profileId)
+    {
+        if (IsPersonnel()) return true;
+        var profile = await _db.OperatorProfiles.AsNoTracking().FirstOrDefaultAsync(p => p.Id == profileId);
+        return profile is not null && profile.UserId == _users.GetUserId(User);
     }
 
     private Task<OperatorProfile?> Load(Guid id) =>

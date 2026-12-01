@@ -4,71 +4,83 @@
     string Nav(string c, string? a = null) =>
         (string.Equals(ctrl, c, StringComparison.OrdinalIgnoreCase) && (a is null || string.Equals(act, a, StringComparison.OrdinalIgnoreCase)))
             ? "active" : "";
+    var email = User.Identity?.Name ?? "";
+    var local = email.Split('@')[0];
+    var parts = local.Split(new[] { '.', '-', '_' }, StringSplitOptions.RemoveEmptyEntries);
+    var initials = parts.Length >= 2
+        ? $"{char.ToUpper(parts[0][0])}{char.ToUpper(parts[1][0])}"
+        : (local.Length >= 2 ? local[..2].ToUpperInvariant() : "AE");
 }
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>@ViewData["Title"] · Sitio AESE Operación SE</title>
-    <link rel="stylesheet" href="~/css/site.css?v=20261118a" />
+    <title>@ViewData["Title"] · AESE Operación SE</title>
+    <link rel="stylesheet" href="~/css/site.css?v=20261130-figma3" />
 </head>
 <body class="@(User.Identity?.IsAuthenticated == true ? "app-shell" : "auth-shell")">
-    <header class="app-header">
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <aside class="sidebar">
         <a class="brand" href="/">
-            <div class="logo-mark">ICE</div>
+            <div class="logo-mark">AE</div>
             <div>
-                <strong>AESE Operación SE</strong>
-                <small>DOCSE · Entrenamiento y certificación de operadores</small>
+                <strong>AESE</strong>
+                <small>Operación SE · ICE / DOCSE</small>
             </div>
         </a>
-        @if (User.Identity?.IsAuthenticated == true)
+        <div class="sys-live"><span class="pulse"></span> ENTORNO · DATOS LOCALES</div>
+        <div class="nav-label">Operación</div>
+        <a class="@Nav("Home")" href="/"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>Inicio</a>
+        <a class="@Nav("Operators")" href="/Operators"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Expedientes</a>
+        <a class="@Nav("Catalog", "Competencies")" href="/Catalog/Competencies"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>Competencias y DNC</a>
+        <div class="nav-label">Formación</div>
+        <a class="@Nav("Courses")" href="/Courses"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg>Cursos</a>
+        <a class="@Nav("Grades")" href="/Grades"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>Calificaciones</a>
+        <a class="@Nav("Sessions")" href="/Sessions"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/></svg>Simulador</a>
+        <a class="@Nav("Criteria")" href="/Criteria"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg>Evaluación OTS</a>
+        <a class="@Nav("Traceability")" href="/Traceability"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526"/><circle cx="12" cy="8" r="6"/></svg>Certificación</a>
+        <div class="nav-label">Gestión</div>
+        <a class="@Nav("Reports")" href="/Reports"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M7 16v-5"/><path d="M11 16V8"/><path d="M15 16v-2"/><path d="M19 16v-8"/></svg>Reportes</a>
+        <a class="@Nav("Exercises")" href="/Exercises"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>Ejercicios</a>
+        <a class="@Nav("Scenarios")" href="/Scenarios"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>Escenarios</a>
+        <a class="@Nav("Catalog", "Objectives")" href="/Catalog/Objectives"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Objetivos</a>
+        <a class="@Nav("Catalog", "Regulations")" href="/Catalog/Regulations"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>Normativa</a>
+        @if (User.IsInRole("Administrador"))
         {
-            <div class="header-end">
-                <span class="sys-live"><span class="pulse"></span> SEN · EN LÍNEA</span>
-                <span class="user-chip">@User.Identity!.Name</span>
-                <a class="btn gold" href="/Account/Logout">Salir</a>
-            </div>
+            <div class="nav-label">Sistema</div>
+            <a class="@Nav("Admin", "Index")" href="/Admin"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 7h-9"/><path d="M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></svg>Administración</a>
+            <a class="@Nav("Admin", "Users")" href="/Admin/Users"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Usuarios</a>
+            <a class="@Nav("Admin", "Audit")" href="/Admin/Audit"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/></svg>Gobierno / bitácora</a>
+            <a class="@Nav("Catalog", "Forms")" href="/Catalog/Forms"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>Formularios</a>
+            <a href="/swagger"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>API</a>
         }
-    </header>
-    @if (User.Identity?.IsAuthenticated == true)
-    {
-        <div class="layout">
-            <aside class="sidebar">
-                <div class="nav-label">E2 · F1 Expediente</div>
-                <a class="@Nav("Home")" href="/">Tablero de control</a>
-                <a class="@Nav("Operators")" href="/Operators">Expedientes de operadores</a>
-                <div class="nav-label">E2 · F2 Cursos</div>
-                <a class="@Nav("Courses")" href="/Courses">Cursos virtuales</a>
-                <div class="nav-label">E2 · F3 Evaluación OTS</div>
-                <a class="@Nav("Sessions")" href="/Sessions">Sesiones de simulador</a>
-                <a class="@Nav("Exercises")" href="/Exercises">Ejercicios</a>
-                <a class="@Nav("Scenarios")" href="/Scenarios">Escenarios</a>
-                <a class="@Nav("Criteria")" href="/Criteria">Criterios</a>
-                <a class="@Nav("Catalog", "Competencies")" href="/Catalog/Competencies">Competencias</a>
-                <a class="@Nav("Catalog", "Objectives")" href="/Catalog/Objectives">Objetivos</a>
-                <a class="@Nav("Catalog", "Regulations")" href="/Catalog/Regulations">Normativa</a>
-                <div class="nav-label">E2 · B / H Analítica</div>
-                <a class="@Nav("Reports")" href="/Reports">Reportes</a>
-                <a class="@Nav("Traceability")" href="/Traceability">Trazabilidad</a>
-                @if (User.IsInRole("Administrador"))
-                {
-                    <div class="nav-label">E2 · E Seguridad</div>
-                    <a class="@Nav("Admin", "Users")" href="/Admin/Users">Usuarios de aplicación</a>
-                    <a class="@Nav("Admin", "Audit")" href="/Admin/Audit">Bitácora</a>
-                    <a class="@Nav("Catalog", "Forms")" href="/Catalog/Forms">Formularios</a>
-                    <a href="/swagger">API</a>
-                }
-            </aside>
-            <main class="content">
-                @RenderBody()
-            </main>
+        <div class="sidebar-bottom">
+            <strong>ICE · DOCSE</strong>
+            Competencias, entrenamiento<br />y evaluación de operadores
         </div>
-    }
-    else
-    {
-        @RenderBody()
-    }
+    </aside>
+    <div class="main-col">
+        <header class="app-header">
+            <div class="crumb">AESE <span>›</span> <b>@ViewData["Title"]</b></div>
+            <div class="header-end">
+                <form class="top-search" action="/Operators" method="get">
+                    <input name="q" placeholder="Buscar en el espacio" aria-label="Buscar" />
+                </form>
+                <span class="user-chip" title="@email">@initials</span>
+                <a class="btn secondary" href="/Account/Logout">Salir</a>
+            </div>
+        </header>
+        <main class="content">
+            @RenderBody()
+        </main>
+    </div>
+}
+else
+{
+    @RenderBody()
+}
     <footer class="app-foot">Sitio AESE_Operación SE · ICE DOCSE · Uso institucional</footer>
 </body>
 </html>
